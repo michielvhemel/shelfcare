@@ -2,6 +2,15 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.86', date: '28 december 2026', title: 'Stap voor stap',
+    intro: 'De rondleiding neemt je nu echt bij de hand: je doet elke stap even zelf.',
+    items: [
+      'De volgende stap komt pas als je hebt geveegd, gedraaid of gezoomd. Een losse tik slaat niets meer over.',
+      'Bij Boeken en Albums open je eerst de plusknop. Daarna is de rest van de app vrij.',
+      'Lukt een stap niet, dan verschijnt na een paar tellen Overslaan.',
+    ],
+  },
+  {
     version: '1.0.85', date: '28 december 2026', title: 'Een vlottere rondleiding',
     intro: 'De uitleg houdt nu beter gelijke tred met jou.',
     items: [

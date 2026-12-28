@@ -523,6 +523,10 @@ img{display:block}
 .intro .pano-inner{width:calc(var(--pw) * 2);background-size:calc(var(--pw) * 4) 100%}
 .intro .panel:nth-child(n+3){display:none}
 .tour.turn{pointer-events:auto}
+/* Eerst de plusknop: tot die tijd ligt de rest stil */
+.locked .pano{overflow-x:hidden}
+.tab{transition:color .2s,opacity .25s}
+.locked .tab:not([aria-current="page"]){opacity:.35}
 /* Draai je telefoon: de tekening doet het voor */
 .tour:is(.turn,.back){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:var(--sb)}
 .tour:is(.turn,.back) :is(.gnote,.gsub){position:static;transform:none}
@@ -537,7 +541,8 @@ img{display:block}
 .tour:is(.zoom,.scroll) .glow{top:auto;bottom:calc(var(--sb) - 6px);height:128px}
 .tour:is(.zoom,.scroll) .gnote{top:0}
 .tour.back{top:0;pointer-events:auto;background:rgba(249,244,250,.92)}
-.tourskip{position:absolute;right:var(--sr);bottom:max(env(safe-area-inset-bottom),10px);min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:var(--gold-dark);pointer-events:auto}
+.tourskip{position:absolute;right:var(--sr);bottom:max(env(safe-area-inset-bottom),10px);min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:var(--gold-dark);pointer-events:auto;animation:glate .3s 8s both}
+@keyframes glate{from{opacity:0;visibility:hidden}}
 .swipehint.done,.swipehint.done .tourskip{pointer-events:none}
 /* Alles begint pas als het openingsscherm weg is */
 body:has(>.opening) .swipehint,body:has(>.opening) .swipehint *{animation-play-state:paused}
