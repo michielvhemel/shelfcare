@@ -512,13 +512,23 @@ img{display:block}
 .guide.over .gstep{z-index:1}
 .guide.over.done{opacity:0;pointer-events:none}
 .guide.over.done *{pointer-events:none}
+/* Eerste scherm: je kunt opzij vegen. De kop blijft helder, want daar staan de tabbladen */
+.swipehint{position:absolute;left:0;right:0;top:var(--head);bottom:0;z-index:9;pointer-events:none;transition:opacity .3s;
+  background:linear-gradient(rgba(249,244,250,0),rgba(249,244,250,.88) 72px)}
+.swipehint.done{opacity:0}
+.swipehint .glow{bottom:auto;top:calc(50% - 130px)}
+.swipehint .gsub{position:absolute;left:0;right:0;top:184px;margin:0;font-size:13px;line-height:18px;text-align:center;color:var(--grey-2)}
+.intro .panel{touch-action:pan-x}
+/* De pijlen beginnen pas als het openingsscherm weg is */
+body:has(>.opening) .swipehint *{animation-play-state:paused}
+@media not all and (orientation:landscape) and (max-height:600px){.intro .empty{visibility:hidden}}
 /* De pijl tekent zichzelf, dan verschijnt de punt */
-.gstep .shaft{stroke-dasharray:1 2;animation:gdraw .6s .35s var(--ease-rise) both}
-.gstep .head{animation:ghead .15s .9s both}
+:is(.gstep,.swipehint) .shaft{stroke-dasharray:1 2;animation:gdraw .6s .35s var(--ease-rise) both}
+:is(.gstep,.swipehint) .head{animation:ghead .15s .9s both}
 .guide:not(.open) .two-pick :is(.shaft,.head),.guide.open .one-tap :is(.shaft,.head){animation:none}
 @keyframes gdraw{from{stroke-dashoffset:1.1}to{stroke-dashoffset:0}}
 @keyframes ghead{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.gstep .shaft,.gstep .head{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.gstep,.swipehint) :is(.shaft,.head){animation:none}}
 /* Lage schermen (iPhone SE in Safari): alleen wat nodig is */
 @media (max-height:660px){
   .panel-inner:has(.guide)>.empty{padding-top:0}
@@ -534,7 +544,8 @@ img{display:block}
 }
 /* Liggende telefoon: daar staat de plus in de balk en geldt het gewone lege scherm */
 @media (orientation:landscape) and (max-height:600px){
-  .guide{display:none}
+  .guide,.swipehint{display:none}
+  .intro .panel{touch-action:auto}
   .panel-inner:has(.guide)>.empty,.panel-inner:has(.guide)>.empty>*{display:flex!important;opacity:1;visibility:visible}
   .panel-inner:has(.guide)>.empty>p{display:block!important}
 }
