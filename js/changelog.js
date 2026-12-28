@@ -2,6 +2,14 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.82', date: '28 december 2026', title: 'Pak een boek uit je kast',
+    intro: 'De kast voelt nog meer als die bij je thuis.',
+    items: [
+      'Tik op een rug en het boek of de plaat schuift uit de kast en draait naar je toe. Sluit je de pagina, dan gaat hij weer terug.',
+      'Alle ruggen staan nu recht naast elkaar, zonder bolling.',
+    ],
+  },
+  {
     version: '1.0.80', date: '28 december 2026', title: 'Je kast, rug aan rug',
     intro: 'Kantel je iPhone en je ziet je boeken of platen zoals ze thuis in de kast staan.',
     items: [
