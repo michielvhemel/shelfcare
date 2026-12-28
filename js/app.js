@@ -1,6 +1,6 @@
 // ShelfCare – start
 import { load, state, booksSorted, thumbURL } from './store.js';
-import { prepareTour, touring } from './tour.js';
+import { prepareTour } from './tour.js';
 import { demo } from './demo.js';
 import { mountPanorama } from './panorama.js';
 import { openingAt, openingDone, openingCovers, FLY, reloadAt } from './opening.js';
@@ -31,7 +31,7 @@ async function main() {
   mountPanorama(document.getElementById('app'));
   initCoverFlow();
   markReady();
-  openingCovers((touring() ? demo.books : booksSorted()).slice(0, FLY).map((b) => (b.coverBlobId ? thumbURL(b.coverBlobId) : b.coverUrl)));
+  openingCovers((state.books.length ? booksSorted() : demo.books).slice(0, FLY).map((b) => (b.coverBlobId ? thumbURL(b.coverBlobId) : b.coverUrl)));
 
   // Al het andere wacht tot de opening voorbij is, zodat die soepel blijft
   await openingDone;

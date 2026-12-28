@@ -248,21 +248,20 @@ function lesson({ kind, key, done, render, fab }) {
   const seen = () => !tourSeen() || state.settings[key] >= done;
   const end = () => { if (!seen()) { setSettings({ [key]: done }).catch(console.error); render(); } };
   const guide = mountGuide(() => { end(); fab().shut(); }, kind);
-  return { end, step: guide.step, show: (box) => { if (!seen()) box.append(guide.el); } };
+  /** Zet de uitleg in het lege tabblad, met de voorbeelden onder een zachte waas op de achtergrond. */
+  const show = (box, examples) => {
+    if (seen()) return;
+    const back = h('div', { class: 'examples', 'aria-hidden': 'true' }, examples());
+    back.inert = true; // alleen decor
+    if (back.querySelector('.tile')) box.append(back);
+    box.append(guide.el);
+  };
+  return { end, step: guide.step, show };
 }
 const bookLesson = lesson({ kind: 'boek', key: 'bookGuideSeen', done: 1, render: () => renderBooks(), fab: () => els.bfab });
 const albumLesson = lesson({ kind: 'plaat', key: 'guideSeen', done: 2, render: () => renderAlbums(), fab: () => els.fab });
 
-export function renderAlbums() {
-  const list = touring() ? demo.albums : albumsSorted();
-  const box = inner(ALBUMS);
-  if (!list.length) {
-    box.replaceChildren(h('span', { class: 'subline' }, '0 platen'),
-      emptyState({ title: 'Je collectie is nog leeg', text: 'Voeg je eerste plaat toe met de camera of zoek hem op.', button: 'Eerste plaat toevoegen', onclick: () => openAdd() }));
-    // Liggend staat de plus in de balk en blijft het gewone lege scherm staan (app.css)
-    albumLesson.show(box);
-    return;
-  }
+function albumGrid(list) {
   const grid = h('div', { class: 'grid3' });
   for (const a of list) {
     const t = h('button', { class: 'tile', 'aria-label': `${a.title} van ${a.artist}` },
@@ -271,17 +270,22 @@ export function renderAlbums() {
     holdable(t, () => askDropAlbum(a));
     grid.append(t);
   }
-  box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'plaat', 'platen')), grid);
+  return grid;
 }
-
-export function renderBooks() {
-  const list = touring() ? demo.books : booksSorted(), box = inner(BOOKS);
+export function renderAlbums() {
+  const list = touring() ? demo.albums : albumsSorted();
+  const box = inner(ALBUMS);
   if (!list.length) {
-    box.replaceChildren(h('span', { class: 'subline' }, '0 boeken'),
-      emptyState({ title: 'Nog geen boeken', text: 'Zoek je eerste boek op, of scan de barcode achterop.', button: 'Eerste boek toevoegen', onclick: () => openBookAdd() }));
-    bookLesson.show(box);
+    box.replaceChildren(h('span', { class: 'subline' }, '0 platen'),
+      emptyState({ title: 'Je collectie is nog leeg', text: 'Voeg je eerste plaat toe met de camera of zoek hem op.', button: 'Eerste plaat toevoegen', onclick: () => openAdd() }));
+    // Liggend staat de plus in de balk en blijft het gewone lege scherm staan (app.css)
+    albumLesson.show(box, () => albumGrid(demo.albums));
     return;
   }
+  box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'plaat', 'platen')), albumGrid(list));
+}
+
+function bookGrid(list) {
   const grid = h('div', { class: 'grid3 books3' });
   for (const b of list) {
     const t = h('button', { class: 'tile', 'aria-label': `${b.title} van ${b.artist}` },
@@ -290,7 +294,17 @@ export function renderBooks() {
     holdable(t, () => askDropBook(b));
     grid.append(t);
   }
-  box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'boek', 'boeken')), grid);
+  return grid;
+}
+export function renderBooks() {
+  const list = touring() ? demo.books : booksSorted(), box = inner(BOOKS);
+  if (!list.length) {
+    box.replaceChildren(h('span', { class: 'subline' }, '0 boeken'),
+      emptyState({ title: 'Nog geen boeken', text: 'Zoek je eerste boek op, of scan de barcode achterop.', button: 'Eerste boek toevoegen', onclick: () => openBookAdd() }));
+    bookLesson.show(box, () => bookGrid(demo.books));
+    return;
+  }
+  box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'boek', 'boeken')), bookGrid(list));
 }
 
 // Twee lijsten onder elkaar: eerst de boeken, dan de platen. Elk kopje heeft zijn eigen plus: het boekje en
