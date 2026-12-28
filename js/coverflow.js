@@ -1,4 +1,4 @@
-// Cover Flow bij liggende iPhone, voor Albums en voor Boeken
+// Liggende iPhone, voor Albums en voor Boeken: Cover Flow, of de kast met ruggen (js/shelf.js)
 import { h, clamp, reduceMotion } from './util.js';
 import { state, albumsSorted, booksSorted, onChange, sizeFor } from './store.js';
 import { coverEl, thumbEl } from './common.js';
@@ -6,22 +6,31 @@ import { openAlbum, askDropAlbum } from './album.js';
 import { bookCover, openBook, askDropBook } from './books.js';
 import { holdable } from './press.js';
 import { topLayer } from './sheet.js';
+import { shelf, canShelf } from './shelf.js';
 
 const mq = matchMedia('(orientation: landscape) and (max-height: 600px)');
 
 /** Liggend staat Cover Flow vast in zijn eigen paneel, in plaats van het raster. Hij schuift dus mee bij het
  *  wisselen van paneel, en je ziet hem alleen op dat tabblad. */
 export function initCoverFlow() {
-  const flows = [
-    coverFlow({ panel: 1, label: 'Cover Flow van je albums', what: 'albums', list: albumsSorted, open: openAlbum, hold: askDropAlbum, cover: coverEl, thumb: thumbEl }),
-    coverFlow({ panel: 0, label: 'Cover Flow van je boeken', what: 'books', list: booksSorted, open: openBook, hold: askDropBook, cover: bookCover, thumb: (b) => bookCover(b, { size: true }) }),
+  const kinds = [
+    { panel: 1, label: 'Cover Flow van je albums', what: 'albums', list: albumsSorted, open: openAlbum, hold: askDropAlbum, cover: coverEl, thumb: thumbEl },
+    { panel: 0, label: 'Cover Flow van je boeken', what: 'books', list: booksSorted, open: openBook, hold: askDropBook, cover: bookCover, thumb: (b) => bookCover(b, { size: true }) },
   ];
-  const check = () => flows.forEach((f) => f.check(mq.matches && state.settings.coverFlow));
+  const flows = kinds.map(coverFlow), shelves = canShelf() ? kinds.map((k) => shelf({ ...k, label: k.label.replace('Cover Flow', 'Kast') })) : [];
+  const check = () => {
+    const kast = !!state.settings.shelf && shelves.length > 0;
+    const on = (f) => f.check(mq.matches), off = (f) => f.check(false);
+    // Eerst weghalen, dan pas neerzetten: ze delen hetzelfde paneel
+    if (!kast) shelves.forEach(off);
+    if (kast || !state.settings.coverFlow) flows.forEach(off);
+    if (kast) shelves.forEach(on); else if (state.settings.coverFlow) flows.forEach(on);
+  };
   mq.addEventListener ? mq.addEventListener('change', check) : mq.addListener(check);
   // iOS meldt een draai niet altijd als de app op dat moment op de achtergrond stond
   addEventListener('resize', check);
   document.addEventListener('visibilitychange', check);
-  onChange((w) => { check(); flows.forEach((f) => f.changed(w)); });
+  onChange((w) => { check(); [...flows, ...shelves].forEach((f) => f.changed(w)); });
   check();
 }
 

@@ -40,7 +40,7 @@ export function mountSettings(box, top) {
         h('button', { class: 'srow', onclick: () => startRestore() }, 'Herstel uit backup', h('span', { class: 'val' }, icon('chev'))),
         pre ? h('button', { class: 'srow', onclick: () => undoRestore(pre) }, h('span', { style: 'display:flex;flex-direction:column' }, 'Stand van vóór herstel', h('span', { class: 'muted', style: 'font-size:12px' }, `${fmtDateTime(pre.at)} · ${plural(pre.counts.albums, 'plaat', 'platen')}${withBooks(pre.counts)}`)), h('span', { class: 'val' }, icon('chev'))) : null),
       h('span', { class: 'seclabel' }, 'Weergave'),
-      h('div', { class: 'card' }, h('div', { class: 'srow' }, 'Albums en Boeken liggend', view)),
+      h('div', { class: 'card' }, h('div', { class: 'srow', style: 'flex-direction:column;align-items:stretch;padding-top:12px;padding-bottom:14px' }, 'Albums en Boeken liggend', view)),
       h('span', { class: 'seclabel' }, 'Bronnen'),
       h('div', { class: 'card' },
         h('button', { class: 'srow', onclick: () => openToken() }, 'Discogs', h('span', { class: 'val' }, st.discogsToken ? h('span', { class: 'ok' }, 'Verbonden') : 'Koppelen', icon('chev'))),
@@ -61,15 +61,17 @@ export function mountSettings(box, top) {
   };
 }
 
-// Liggend: Cover Flow of het raster
+// Liggend: de kast met ruggen, Cover Flow of het raster
 function viewChoice() {
-  const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Albums en Boeken in liggende stand', style: 'width:176px' });
+  const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Albums en Boeken in liggende stand' });
+  const options = [['Kast', { shelf: true }], ['Cover Flow', { coverFlow: true, shelf: false }], ['Raster', { coverFlow: false, shelf: false }]];
+  const chosen = () => (state.settings.shelf ? 0 : state.settings.coverFlow ? 1 : 2);
   const draw = () => [...seg.children].forEach((b, i) => {
-    const on = (i === 0) === !!state.settings.coverFlow;
+    const on = i === chosen();
     b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-selected', String(on));
   });
-  [['Cover Flow', true], ['Raster', false]].forEach(([label, v]) => seg.append(
-    h('button', { role: 'radio', onclick: async () => { await setSettings({ coverFlow: v }); draw(); } }, label)));
+  options.forEach(([label, v]) => seg.append(
+    h('button', { role: 'radio', onclick: async () => { await setSettings(v); draw(); } }, label)));
   seg.draw = draw;
   return seg;
 }

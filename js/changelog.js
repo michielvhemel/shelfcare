@@ -2,6 +2,16 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.80', date: '28 december 2026', title: 'Je kast, rug aan rug',
+    intro: 'Kantel je iPhone en je ziet je boeken of platen zoals ze thuis in de kast staan.',
+    items: [
+      'Alle ruggen staan naast elkaar, in de kleur van hun hoes.',
+      'Zoom in met twee vingers en ze komen los van elkaar, met hun hoes in diepte.',
+      'Tik op Laat meebewegen en de kast beweegt subtiel mee met je iPhone.',
+      'Liever Cover Flow of Raster? Die kies je bij Instellingen, onder Weergave.',
+    ],
+  },
+  {
     version: '1.0.79', date: '28 december 2026', title: 'Veeg door je kast',
     intro: 'De uitleg laat nu eerst zien dat je opzij door de app kunt vegen.',
     items: [
