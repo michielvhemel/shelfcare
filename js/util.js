@@ -78,7 +78,7 @@ export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // ---------- Iconen ----------
 const REC_PATHS = (label) => `<path d="M0 28a26 26 0 0 1 52 0z" fill="#1D1D1F"/><path d="M9.5 18.5A19 19 0 0 1 16.5 11.5M35 17.3A14 14 0 0 1 38.7 22.1" fill="none" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round"/><path d="M19 28a7 7 0 0 1 14 0z" fill="${label}"/>`;
 export const recHalf = (w = 30, hgt = 16, label = '#C8901A') => svg(`<svg width="${w}" height="${hgt}" viewBox="0 0 52 28" aria-hidden="true">${REC_PATHS(label)}</svg>`);
-export const mark = (w = 56, hgt = 34, label = 'Vinyl van Hemel') => svg(`<svg width="${w}" height="${hgt}" viewBox="0 0 52 32" role="img" aria-label="${label}">${REC_PATHS('#C8901A')}<rect x="0" y="29" width="52" height="3" rx="1.5" fill="#1D1D1F"/></svg>`);
+export const mark = (w = 56, hgt = 34, label = 'ShelfCare') => svg(`<svg width="${w}" height="${hgt}" viewBox="0 0 52 32" role="img" aria-label="${label}">${REC_PATHS('#C8901A')}<rect x="0" y="29" width="52" height="3" rx="1.5" fill="#1D1D1F"/></svg>`);
 
 const I = {
   search: '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>',

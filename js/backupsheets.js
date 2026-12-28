@@ -6,7 +6,7 @@ import { cleanArtistName } from './store.js';
 import { imageInfo } from './xlsx.js';
 
 const VERSION = 2; // 1 = .vvh
-const APP = 'Vinyl van Hemel';
+const APP = 'Vinyl van Hemel'; // herkenning in het bestand; niet hernoemen, anders werken oude backups niet meer
 const REST = 'App-gegevens';
 const MAX = 32000; // Excel staat 32.767 tekens per cel toe
 
@@ -263,10 +263,10 @@ const filled = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !
 export function fromSheets(book, current = {}) {
   const d = book.date1904, bad = [], warnings = [];
   const main = table(book, 'Collectie', ['Artiest', 'Album']);
-  if (!main) throw new Error('Dit Excel-bestand is geen backup van Vinyl van Hemel.');
+  if (!main) throw new Error('Dit Excel-bestand is geen backup van ShelfCare.');
   const over = table(book, 'Over dit bestand', ['Onderdeel', 'Uitleg']);
   const info = json(over?.list.find((r) => key(r.onderdeel) === key(REST))?.uitleg);
-  if (info.app !== APP && !main.list.some((r) => json(r[key(REST)]).id)) throw new Error('Dit Excel-bestand is geen backup van Vinyl van Hemel.');
+  if (info.app !== APP && !main.list.some((r) => json(r[key(REST)]).id)) throw new Error('Dit Excel-bestand is geen backup van ShelfCare.');
   if (info.version > VERSION) throw new Error('Deze backup komt uit een nieuwere versie van de app.');
 
   // Afbeeldingen: op naam, of anders op de rij waar ze staan

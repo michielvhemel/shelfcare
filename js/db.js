@@ -1,5 +1,5 @@
 // IndexedDB: alles lokaal op de iPhone.
-const NAME = 'vinyl-van-hemel';
+const NAME = 'shelfcare'; // eigen opslag, los van de oude app Vinyl van Hemel op hetzelfde domein
 const VERSION = 1;
 export const STORES = ['albums', 'artists', 'wishlist', 'blobs', 'kv'];
 let dbp;

@@ -1,7 +1,7 @@
 {
-  "name": "Vinyl van Hemel",
-  "short_name": "Vinyl van Hemel",
-  "description": "Je eigen vinylcollectie, wishlist en backup.",
+  "name": "ShelfCare",
+  "short_name": "ShelfCare",
+  "description": "Je boeken en vinyls, wishlist en backup.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

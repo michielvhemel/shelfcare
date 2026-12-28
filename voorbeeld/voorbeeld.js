@@ -1,10 +1,10 @@
 // Voorbeeldvenster: toont de echte app op het formaat van een telefoon of tablet en volgt wijzigingen vanzelf.
-const REPO = 'michielvhemel/VinylvanHemel';
+const REPO = 'michielvhemel/shelfcare';
 const CONTROLE_MS = 2 * 60 * 1000; // GitHub staat zonder inloggen 60 verzoeken per uur toe
 const $ = (id) => document.getElementById(id);
 const app = $('app');
 
-let keuze = localStorage.getItem('vvh-voorbeeld') || 'live'; // 'live' of het nummer van een voorstel
+let keuze = localStorage.getItem('shelfcare-voorbeeld') || 'live'; // 'live' of het nummer van een voorstel
 let voorstellen = [];
 let liveVersie = '';
 let getoond = '';      // wat er nu in het venster staat: 'live' of een commit
@@ -23,7 +23,7 @@ async function haalVoorstellen() {
 async function haalLiveVersie() {
   const res = await fetch('../sw.js', { cache: 'no-store' });
   if (!res.ok) throw new Error(`Live ${res.status}`);
-  return /VERSION = 'vvh-([^']+)'/.exec(await res.text())?.[1] || '';
+  return /VERSION = 'shelfcare-([^']+)'/.exec(await res.text())?.[1] || '';
 }
 
 let bezig = null;
@@ -49,8 +49,8 @@ async function doeControle() {
 
 // Bestanden van afgeronde of vervangen voorstellen weggooien
 async function ruimOp() {
-  const nodig = new Set(voorstellen.map((p) => `voorbeeld-${p.sha}`));
-  for (const k of await caches.keys()) if (/^voorbeeld-[0-9a-f]{40}$/.test(k) && !nodig.has(k)) caches.delete(k);
+  const nodig = new Set(voorstellen.map((p) => `shelfcare-voorbeeld-${p.sha}`));
+  for (const k of await caches.keys()) if (/^shelfcare-voorbeeld-[0-9a-f]{40}$/.test(k) && !nodig.has(k)) caches.delete(k);
 }
 
 // ---------- App tonen ----------
@@ -72,15 +72,15 @@ async function toon() {
   tekenLijst();
   if (!doel) return;
   if (doel === getoond) {
-    // De app wist bij een eigen update ook andere caches: geef de versie dan opnieuw vrij
-    if (doel !== 'live') await caches.open(`voorbeeld-${doel}`);
+    // Is de versie intussen uit de opslag verdwenen, geef hem dan opnieuw vrij
+    if (doel !== 'live') await caches.open(`shelfcare-voorbeeld-${doel}`);
     return;
   }
   getoond = doel;
   if (doel === 'live') { app.src = '../'; return; }
   try {
     await startWerker();
-    await caches.open(`voorbeeld-${doel}`); // geeft deze versie vrij voor sw.js
+    await caches.open(`shelfcare-voorbeeld-${doel}`); // geeft deze versie vrij voor sw.js
     if (getoond === doel) app.src = `v/${doel}/`;
   } catch (e) {
     console.error(e);
@@ -103,7 +103,7 @@ async function vernieuwLive() {
 }
 function kies(id) {
   keuze = id;
-  localStorage.setItem('vvh-voorbeeld', id);
+  localStorage.setItem('shelfcare-voorbeeld', id);
   toon();
 }
 
@@ -118,7 +118,7 @@ const TOESTELLEN = [
   { id: 'ipad-air', naam: 'iPad Air 11 inch', b: 820, h: 1180, balk: 24, onder: [20, 20], zij: 0, hoek: 20, tablet: true },
   { id: 'ipad-pro', naam: 'iPad Pro 13 inch', b: 1032, h: 1376, balk: 24, onder: [20, 20], zij: 0, hoek: 24, tablet: true },
 ];
-let toestel = TOESTELLEN.find((t) => t.id === localStorage.getItem('vvh-voorbeeld-toestel')) || TOESTELLEN[0];
+let toestel = TOESTELLEN.find((t) => t.id === localStorage.getItem('shelfcare-voorbeeld-toestel')) || TOESTELLEN[0];
 const maten = () => (liggend() ? [toestel.h, toestel.b] : [toestel.b, toestel.h]);
 // Een iframe kent geen veilige randen: vul env(safe-area-inset-*) met die van het gekozen toestel.
 // Boven is 0, omdat de app onder de statusbalk begint (een liggende telefoon heeft er geen).
@@ -201,7 +201,7 @@ function tekenLijst() {
   $('github').hidden = !p;
   if (p) $('github').href = p.url;
 }
-let echt = localStorage.getItem('vvh-voorbeeld-100') === '1';
+let echt = localStorage.getItem('shelfcare-voorbeeld-100') === '1';
 function pasMaatAan() {
   const [b, h] = maten().map((m) => m + 28);
   const podium = $('podium');
@@ -228,12 +228,12 @@ function toonToestel() {
 $('toestel').append(...TOESTELLEN.map((t) => new Option(t.naam, t.id, false, t === toestel)));
 $('toestel').addEventListener('change', (e) => {
   toestel = TOESTELLEN.find((t) => t.id === e.target.value);
-  localStorage.setItem('vvh-voorbeeld-toestel', toestel.id);
+  localStorage.setItem('shelfcare-voorbeeld-toestel', toestel.id);
   toonToestel();
 });
 $('draai').addEventListener('click', () => { document.body.classList.toggle('liggend'); toonToestel(); });
 $('herlaad').addEventListener('click', herlaad);
-$('maat').addEventListener('click', () => { echt = !echt; localStorage.setItem('vvh-voorbeeld-100', echt ? '1' : '0'); pasMaatAan(); });
+$('maat').addEventListener('click', () => { echt = !echt; localStorage.setItem('shelfcare-voorbeeld-100', echt ? '1' : '0'); pasMaatAan(); });
 addEventListener('resize', pasMaatAan);
 
 const klok = () => { $('klok').textContent = new Date().toLocaleTimeString('nl-NL', { hour: 'numeric', minute: '2-digit' }); };

@@ -1,5 +1,6 @@
 // Service worker: app werkt offline. Zware onderdelen (tekstherkenning, barcode) worden bij eerste gebruik bewaard.
-const VERSION = 'vvh-1.0.73';
+const VERSION = 'shelfcare-1.0.74';
+const VENDOR = 'shelfcare-vendor';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/db.js', 'js/store.js', 'js/api.js', 'js/sheet.js', 'js/common.js', 'js/color.js',
@@ -21,14 +22,15 @@ async function store() {
 self.addEventListener('install', (e) => {
   e.waitUntil(store().then(() => self.skipWaiting()));
 });
+// Alleen eigen oude versies weg: op hetzelfde adres kunnen ook andere apps iets bewaren, zoals de oude Vinyl van Hemel.
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'vvh-vendor').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^shelfcare-\d/.test(k) && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.includes('/vendor/tesseract/') || url.pathname.includes('/vendor/zxing/')) {
-    e.respondWith(caches.open('vvh-vendor').then(async (c) => {
+    e.respondWith(caches.open(VENDOR).then(async (c) => {
       const hit = await c.match(e.request);
       if (hit) return hit;
       const res = await fetch(e.request);

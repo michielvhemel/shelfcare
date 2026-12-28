@@ -2,6 +2,15 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.74', date: '28 december 2026', title: 'Maak kennis met ShelfCare',
+    intro: 'De app heeft een nieuwe naam en een nieuw adres, voor je boeken én je platen.',
+    items: [
+      'ShelfCare staat nu ook op je beginscherm, bij Instellingen en op je nieuwe backups.',
+      'Zet je laatste backup terug en je boeken, platen en wishlist staan weer in de kast.',
+      'Alle backups die je eerder maakte blijven werken.',
+    ],
+  },
+  {
     version: '1.0.73', date: '26 december 2026', title: 'Eén zoekbalk voor alles',
     intro: 'Bij Instellingen vind je nu boeken, platen en je eigen kast vanuit één zoekbalk.',
     items: [

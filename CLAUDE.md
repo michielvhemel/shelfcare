@@ -1,4 +1,4 @@
-# Vinyl van Hemel
+# ShelfCare
 
 Web-app (PWA) voor de iPhone, zonder build-stap. GitHub Pages zet `main` direct live.
 

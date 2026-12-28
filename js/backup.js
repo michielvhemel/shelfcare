@@ -23,7 +23,7 @@ export async function makeBackup() {
   await loadFflate();
   const [albums, artists, wishlist, blobs] = await Promise.all([db.all('albums'), db.all('artists'), db.all('wishlist'), db.all('blobs')]);
   const { sheets, manifest } = await toSheets({ albums, artists, wishlist, blobs, books: state.books, bookWishes: state.bookWishes, authors: state.authors, loose: state.loose, settings: state.settings, recent: state.recent, createdAt: nowISO() });
-  return { file: new File([buildXlsx(sheets)], `Vinyl van Hemel - ${stamp()}.xlsx`, { type: XLSX_TYPE }), manifest };
+  return { file: new File([buildXlsx(sheets)], `ShelfCare - ${stamp()}.xlsx`, { type: XLSX_TYPE }), manifest };
 }
 
 // Alleen in de app op het beginscherm van een iPhone of iPad (navigator.standalone bestaat alleen daar).
@@ -51,16 +51,16 @@ export async function markBackedUp() { await setSettings({ lastBackupAt: nowISO(
 export async function readBackup(file) {
   const { unzipSync, strFromU8 } = await loadFflate();
   let files;
-  try { files = unzipSync(new Uint8Array(await file.arrayBuffer())); } catch { throw new Error('Dit is geen backup van Vinyl van Hemel.'); }
+  try { files = unzipSync(new Uint8Array(await file.arrayBuffer())); } catch { throw new Error('Dit is geen backup van ShelfCare.'); }
   if (Object.keys(files).some((f) => /(^|\/)workbook\.xml$/.test(f))) {
     let book;
     try { book = readXlsx(files); } catch (e) { console.warn(e); throw new Error('Dit Excel-bestand kan de app niet lezen.'); }
     const [albums, artists, wishlist, blobs] = await Promise.all([db.all('albums'), db.all('artists'), db.all('wishlist'), db.all('blobs')]);
     return fromSheets(book, { albums, artists, wishlist, books: state.books, bookWishes: state.bookWishes, blobs });
   }
-  if (!files['manifest.json'] || !files['data.json']) throw new Error('Dit is geen backup van Vinyl van Hemel.');
+  if (!files['manifest.json'] || !files['data.json']) throw new Error('Dit is geen backup van ShelfCare.');
   const manifest = JSON.parse(strFromU8(files['manifest.json']));
-  if (manifest.app !== 'Vinyl van Hemel') throw new Error('Dit is geen backup van Vinyl van Hemel.');
+  if (manifest.app !== 'Vinyl van Hemel') throw new Error('Dit is geen backup van ShelfCare.');
   if (manifest.version > OLD_VERSION) throw new Error('Deze backup komt uit een nieuwere versie van de app.');
   const data = JSON.parse(strFromU8(files['data.json']));
   const blobs = [];

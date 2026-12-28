@@ -31,7 +31,7 @@ export async function load() {
 }
 
 // Een notitie waar je nog aan typt, staat ook meteen in dit geheugen. Sluit de app halverwege, dan is hij er de volgende keer nog.
-const DRAFT = 'vvh-notitie';
+const DRAFT = 'shelfcare-notitie';
 /** Onthoudt wat er getypt is; zonder `id` is alles bewaard en mag het weg. */
 export function draftNote(id, notes) {
   try { if (id) localStorage.setItem(DRAFT, JSON.stringify({ id, notes })); else localStorage.removeItem(DRAFT); } catch {}

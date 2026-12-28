@@ -1,4 +1,4 @@
-// Vinyl van Hemel – start
+// ShelfCare – start
 import { load, state, booksSorted, thumbURL } from './store.js';
 import { mountPanorama } from './panorama.js';
 import { openingAt, openingDone, openingCovers, FLY, reloadAt } from './opening.js';

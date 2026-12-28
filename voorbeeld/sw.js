@@ -1,6 +1,6 @@
 // Levert de bestanden van een nog niet goedgekeurd voorstel, rechtstreeks uit GitHub.
 // Bereik is alleen /voorbeeld/, dus de app op de iPhone heeft hier niets mee te maken.
-const BRON = 'https://raw.githubusercontent.com/michielvhemel/VinylvanHemel';
+const BRON = 'https://raw.githubusercontent.com/michielvhemel/shelfcare';
 const TYPES = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png',
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
 async function lever(sha, pad) {
   // Alleen versies die het voorbeeldvenster zelf heeft klaargezet. Zo kan een link met
   // een willekeurige commit (bijvoorbeeld uit een fork) hier geen code laten draaien.
-  const naam = `voorbeeld-${sha}`;
+  const naam = `shelfcare-voorbeeld-${sha}`;
   if (!await caches.has(naam)) return new Response('Onbekende versie', { status: 404 });
   const cache = await caches.open(naam);
   const adres = `${BRON}/${sha}/${pad}`;
