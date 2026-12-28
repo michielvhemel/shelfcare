@@ -81,7 +81,9 @@ async function read(item) {
   x.drawImage(img, 0, 0, 48, 48);
   return palette(x.getImageData(0, 0, 48, 48).data);
 }
-function colorOf(item) {
+/** De al berekende kleuren, of undefined */
+export const knownColors = (item) => cache.get(keyOf(item));
+export function colorOf(item) {
   const key = keyOf(item);
   if (cache.has(key)) return Promise.resolve(cache.get(key));
   if (!busy.has(key)) {

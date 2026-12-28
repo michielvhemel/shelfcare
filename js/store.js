@@ -6,7 +6,7 @@ import { openingDone } from './opening.js';
 
 export const state = {
   albums: [], artists: [], wishlist: [], books: [], bookWishes: [], authors: [],
-  settings: { coverFlow: true, discogsToken: '', lastBackupAt: null },
+  settings: { coverFlow: true, shelf: false, discogsToken: '', lastBackupAt: null },
   recent: [], recentBooks: [],
   loose: [], // nummers uit een Excel-backup waar nog een plaat bij gezocht moet worden
 };

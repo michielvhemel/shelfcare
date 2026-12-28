@@ -647,6 +647,11 @@ img{display:block}
 .cf .meta span{font-size:13px;color:var(--grey-2)}
 .cf .prog{position:absolute;left:25%;right:25%;bottom:calc(max(env(safe-area-inset-bottom),10px) + 10px);height:3px;border-radius:2px;background:var(--separator)}
 .cf .prog i{position:absolute;top:-1px;width:18px;height:5px;border-radius:3px;background:var(--gold);transform:translateX(-50%)}
+/* De kast: ruggen naast elkaar (js/shelf.js) */
+.cf.kast{background:linear-gradient(180deg,#fff 0%,#FCF1F3 100%)}
+.kast canvas{position:absolute;inset:0;width:100%;height:100%}
+.kast .stage{perspective:none;pointer-events:none}
+.kast .movebtn{position:absolute;right:var(--sr);bottom:max(env(safe-area-inset-bottom),10px);height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:600}
 
 /* Opening: de tekst; kast, boeken en platen tekent js/opening.js op het canvas. De padding geeft daar de marges door. */
 .opening{position:fixed;inset:0;z-index:100;overflow:hidden;padding:var(--st) 0 0 var(--sl);background:var(--grad-opening)}
@@ -724,6 +729,7 @@ img{display:block}
 
   .cf .stage{top:var(--lh);height:calc(100% - var(--lh) - var(--sb) - 74px)}
   .cf .meta{left:var(--sl);right:var(--sr)}
+  .kast .stage{height:calc(100% - var(--lh) - var(--sb))}
 
   /* Camera: ontspanner rechts onder je duim, kader op de hoogte van het scherm */
   .cam .top{left:var(--sl);right:var(--sr)}
