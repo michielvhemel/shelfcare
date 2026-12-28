@@ -58,7 +58,7 @@ function show(next) {
   clearTimeout(timer);
   step = next; from = null;
   const old = veil;
-  if (old) { old.classList.add('done'); setTimeout(() => old.remove(), 300); }
+  if (old) { old.classList.add('done'); setTimeout(() => old.remove(), 200); }
   veil = next && h('div', { class: `swipehint tour ${next}` }, ...SCREENS[next]());
   if (veil) hooks.root.append(veil);
 }
@@ -89,7 +89,7 @@ export function startTour(h2) {
     if (step !== 'swipe' || LOW.matches || pano.scrollLeft < 24) return;
     veil.classList.add('done');
     clearTimeout(timer);
-    timer = setTimeout(afterSwipe, 1000);
+    timer = setTimeout(afterSwipe, 600);
   }, { passive: true, signal });
   LOW.addEventListener('change', turned, { signal });
   addEventListener('resize', turned, { signal }); // iOS meldt een draai niet altijd
@@ -111,7 +111,7 @@ function seen({ zoom, pos }) {
   at = pos;
   if (step === 'zoom') {
     veil.classList.toggle('busy', zoom > 0.15); // uit de weg zodra je begint
-    if (zoom > 0.7) timer ||= setTimeout(() => { timer = 0; show('scroll'); }, 1100);
+    if (zoom > 0.7) timer ||= setTimeout(() => { timer = 0; show('scroll'); }, 600);
     else { clearTimeout(timer); timer = 0; }
   } else if (step === 'scroll') {
     if (zoom < 0.15) { show('zoom'); return; } // weer uitgezoomd past alles in beeld en valt er niets te vegen
@@ -119,7 +119,7 @@ function seen({ zoom, pos }) {
     if (Math.abs(at - from) < 1.2) return;
     veil.classList.add('busy');
     clearTimeout(timer);
-    timer = setTimeout(() => show('back'), 1300); // pas als de kast stilligt
+    timer = setTimeout(() => show('back'), 700); // pas als de kast stilligt
   }
 }
 function finish() {

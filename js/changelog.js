@@ -2,6 +2,13 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.85', date: '28 december 2026', title: 'Een vlottere rondleiding',
+    intro: 'De uitleg houdt nu beter gelijke tred met jou.',
+    items: [
+      'Heb je een stap gedaan, dan volgt de volgende sneller. Ook de pijltjes verschijnen eerder.',
+    ],
+  },
+  {
     version: '1.0.84', date: '28 december 2026', title: 'De voorbeelden blijven nog even',
     intro: 'De laatste stap van de rondleiding sluit nu mooi aan op de rest.',
     items: [

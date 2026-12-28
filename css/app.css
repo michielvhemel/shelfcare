@@ -512,7 +512,7 @@ img{display:block}
 .gopt b{margin:5px 0 1px;font-size:15px;font-weight:600;line-height:20px;white-space:nowrap}
 .gopt span{font-size:13px;line-height:18px;color:var(--grey-2);text-wrap:balance}
 /* De rondleiding (js/tour.js): een zachte waas met pijlen. De kop blijft helder, want daar staan de tabbladen */
-.swipehint{position:absolute;left:0;right:0;top:var(--head);bottom:0;z-index:11;pointer-events:none;transition:opacity .3s;animation:gveil .3s both;
+.swipehint{position:absolute;left:0;right:0;top:var(--head);bottom:0;z-index:11;pointer-events:none;transition:opacity .2s;animation:gveil .2s both;
   background:linear-gradient(rgba(249,244,250,0),rgba(249,244,250,.93) 72px)}
 @keyframes gveil{from{opacity:0}}
 .swipehint.done,.swipehint.busy{opacity:0}
@@ -527,7 +527,7 @@ img{display:block}
 .tour:is(.turn,.back){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:var(--sb)}
 .tour:is(.turn,.back) :is(.gnote,.gsub){position:static;transform:none}
 .turning{position:relative;width:200px;height:140px}
-.turning .phone{position:absolute;left:52px;top:10px;animation:gturn 3.2s .5s var(--ease-rise) infinite both}
+.turning .phone{position:absolute;left:52px;top:10px;animation:gturn 2.8s .2s var(--ease-rise) infinite both}
 .turning.up .phone{left:28px;animation-name:gturnup}
 .turning .arrows{position:absolute;inset:0}
 @keyframes gturn{0%,15%{transform:none}45%,85%{transform:rotate(-90deg)}100%{transform:none}}
@@ -545,6 +545,8 @@ body:has(>.opening) .swipehint,body:has(>.opening) .swipehint *{animation-play-s
 :is(.gstep,.swipehint) .shaft{stroke-dasharray:1 2;animation:gdraw .6s .35s var(--ease-rise) both}
 :is(.gstep,.swipehint) .head{animation:ghead .15s .9s both}
 .guide:not(.open) .two-pick :is(.shaft,.head),.guide.open .one-tap :is(.shaft,.head){animation:none}
+.swipehint .shaft{animation-duration:.45s;animation-delay:.15s}
+.swipehint .head{animation-delay:.55s}
 @keyframes gdraw{from{stroke-dashoffset:1.1}to{stroke-dashoffset:0}}
 @keyframes ghead{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){:is(.gstep,.swipehint) :is(.shaft,.head),.swipehint,.turning .phone{animation:none}}
