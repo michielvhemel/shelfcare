@@ -10,6 +10,7 @@ import { tilt, mustAsk, askMotion, resumeMotion, startMotion, stopMotion } from 
 const FAR = 900;       // afstand van je oog tot de voorste rug, in punten
 const SPREAD = 62;     // ruimte tussen twee ruggen als je helemaal bent ingezoomd
 const TURN = 0.16;     // zoveel draaien de hoezen dan extra naar je toe (radialen)
+const OUT = { ms: 420, open: 330, z: 120, turn: 0.6, gap: 74 }; // een boek pakken: naar voren, iets naar je toe gedraaid, buren opzij
 const SIDE = [360, 720]; // hoes als textuur: je ziet hem altijd schuin, dus de halve breedte volstaat
 const KEEP_SIDES = 36, KEEP_SPINES = 240;
 const PLAIN = [['#5B4A87', '#FBEACB'], ['#1F5C56', '#FBEACB'], ['#0E2A42', '#FBEACB'], ['#C8892A', '#1D1D1F'], ['#F2B8C6', '#5B4A87'], ['#2D3958', '#F7C9A0'], ['#7FB6BE', '#0E2A42'], ['#1D1D1F', '#FBEACB']];
@@ -101,7 +102,7 @@ export function shelf(K) {
   function hide() {
     cancelAnimationFrame(raf);
     stopMotion();
-    move = null; g = null; zoom = Math.round(zoom);
+    move = null; g = null; out = null; zoom = Math.round(zoom);
     removeEventListener('keydown', onKey);
     removeEventListener('resize', wake);
     const old = gl;
@@ -120,6 +121,7 @@ export function shelf(K) {
     const keys = new Set(items.map((i) => i.key));
     for (const map of [spines, sides]) for (const [k, e] of map) if (!keys.has(k)) { drop(e); map.delete(k); }
     move = null; g = null;
+    if (out && !items.some((m) => m.it.id === out.id)) out = null;
     W = 0; // opnieuw meten
     wake();
   }
@@ -148,19 +150,10 @@ export function shelf(K) {
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (along[m] + gap() * m <= s) lo = m; else hi = m - 1; }
     return lo + (s - along[lo] - gap() * lo) / (items[lo].T + gap());
   }
-  const round = () => W * lerp(0.92, 2.1, zoom); // straal van de bocht waarin alles staat
-  const spot = (u) => { const R = round(), a = u / R; return { x: R * Math.sin(a), z: R * (Math.cos(a) - 1), a }; };
   const toScreen = (x, z) => ((x - cam.x) * FAR) / (FAR - z) + cam.x;
-  /** Afstand in de kast vanaf het midden, voor een punt x op het scherm (0 = midden) */
-  function unproject(x) {
-    const lim = round() * 1.05;
-    let lo = -lim, hi = lim;
-    for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2, s = spot(m); if ((s.x * FAR) / (FAR - s.z) < x) lo = m; else hi = m; }
-    return (lo + hi) / 2;
-  }
-  const posAt = (x) => placeToPos(place(pos) + unproject(x));
+  const posAt = (x) => placeToPos(place(pos) + x);
   /** Zet plek p precies onder x op het scherm */
-  function pin(p, x) { pos = placeToPos(place(p) - unproject(x)); limit(); }
+  function pin(p, x) { pos = placeToPos(place(p) - x); limit(); }
   /** In het overzicht blijft het scherm gevuld; ingezoomd kan ook de eerste en laatste in het midden staan. */
   function limit() {
     const all = along[items.length], view = Math.min(all, W * 0.96) / 2 * (1 - zoom);
@@ -168,17 +161,36 @@ export function shelf(K) {
     pos = lo < hi ? clamp(pos, lo, hi) : (lo + hi) / 2;
   }
 
+  // ---------- Een boek pakken ----------
+  let out = null; // { id, dir, t, from, at, back, opened }
+  /** Haalt een boek of plaat uit de kast en opent daarna zijn pagina. Gaat die dicht, dan schuift hij weer terug. */
+  function take(i) {
+    const { it } = items[i];
+    if (reduceMotion()) { K.open(it.id); return; }
+    const x = along[i] + items[i].T / 2 + gap() * (i + 0.5) - place(pos);
+    out = { id: it.id, dir: x > 0 ? 1 : -1, t: 0, from: 0, at: performance.now(), back: false, opened: false };
+    wake();
+  }
+  function putBack() { if (out && !out.back) Object.assign(out, { back: true, from: out.t, at: performance.now() }); }
+  function pull(now) {
+    if (out.opened && !out.back) { if (!topLayer()) putBack(); return; }
+    const p = clamp((now - out.at) / OUT.ms, 0, 1), soft = p * p * (3 - 2 * p);
+    out.t = out.back ? out.from * (1 - soft) : soft;
+    dirty = true;
+    if (out.back) { if (p === 1) out = null; } else if (now - out.at >= OUT.open && !out.opened) { out.opened = true; K.open(out.id); }
+  }
+
   /** De vlakken die je ziet: van elke doos de rug en de kant die naar je toe staat */
   function faces() {
-    const list = [], here = place(pos), lim = round() * 1.15;
+    const list = [], here = place(pos), k = out ? items.findIndex((m) => m.it.id === out.id) : -1;
     for (let i = 0; i < items.length; i++) {
-      const m = items[i], u = along[i] + m.T / 2 + gap() * (i + 0.5) - here;
-      if (Math.abs(u) > lim) continue;
-      const s = spot(u), a = s.a + TURN * zoom * Math.tanh(u / 60);
-      const sx = toScreen(s.x, s.z);
-      if (Math.abs(sx) > W / 2 + H * 0.5) continue;
-      const c = Math.cos(a), n = Math.sin(a), hh = H * m.high, y = -H / 2, D = H * m.deep * clamp(zoom * 5, 0, 1); // in het overzicht zie je alleen ruggen, ook boven een lager boek
-      const L = [s.x - c * m.T / 2, s.z + n * m.T / 2], R = [s.x + c * m.T / 2, s.z - n * m.T / 2];
+      const m = items[i], t = i === k ? out.t : 0;
+      let x = along[i] + m.T / 2 + gap() * (i + 0.5) - here;
+      if (k >= 0 && (i - k) * out.dir < 0) x -= out.dir * OUT.gap * (1 - zoom * 0.6) * out.t;
+      if (Math.abs(x) > W * 0.68 + 60) continue; // van net buiten beeld zie je de hoes nog
+      const z = OUT.z * t, a = lerp(TURN * zoom * Math.tanh(x / 60), out ? out.dir * OUT.turn : 0, t);
+      const c = Math.cos(a), n = Math.sin(a), hh = H * m.high, y = -H / 2, D = H * m.deep * clamp(Math.max(zoom, t) * 5, 0, 1); // in het overzicht zie je alleen ruggen, ook boven een lager boek
+      const L = [x - c * m.T / 2, z + n * m.T / 2], R = [x + c * m.T / 2, z - n * m.T / 2];
       const back = [-n * D, -c * D];
       const seen = (p, nx, nz) => (cam.x - p[0]) * nx + (FAR - p[1]) * nz > 0;
       if (seen(L, n, c)) list.push({ i, m, kind: book ? 1 : 0, a: L, b: R, y, hh });
@@ -211,6 +223,7 @@ export function shelf(K) {
     if (!gl || document.hidden) return;
     if (Math.abs(el.getBoundingClientRect().left) >= innerWidth) return; // een ander tabblad staat voor
     if (!W) measure();
+    if (out) pull(now);
     if (move) { move(now, dt); dirty = true; }
     const k = 1 - Math.exp(-dt / 90), x = -tilt.yaw * 5.5, y = tilt.pitch * 2.2;
     if (Math.abs(x - cam.x) + Math.abs(y - cam.y) > 0.15) { cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; dirty = true; }
@@ -407,7 +420,7 @@ export function shelf(K) {
   function tap(x, y) {
     const i = hit(x, y);
     if (i < 0) return;
-    if (zoom < 0.5) to({ pos: i + 0.5, zoom: 1 }, 620); else K.open(items[i].it.id);
+    if (!out) take(i);
   }
 
   function listen() {
@@ -418,13 +431,18 @@ export function shelf(K) {
       const still = !move;
       move = null;
       const p = e.touches[0];
-      if (e.touches.length === 1) { start = { x: p.clientX, y: p.clientY, still }; moved = false; } else moved = true;
+      if (e.touches.length === 1) {
+        start = { x: p.clientX, y: p.clientY, still }; moved = false;
+        const i = hit(p.clientX, p.clientY);
+        if (i >= 0 && !sides.has(items[i].key)) loadSide(items[i]); // vast klaarzetten voor als je hem pakt
+      } else moved = true;
       g = grab(e.touches); v = 0; lastX = p.clientX; lastT = performance.now();
     }, { passive: true });
     el.addEventListener('touchmove', (e) => {
       if (!g) return;
       const p = e.touches[0];
       if (!moved && Math.hypot(p.clientX - start.x, p.clientY - start.y) <= 10) return; // een tik met een trillende vinger blijft een tik
+      if (out && !out.opened) putBack(); // toch vegen: hij gaat terug de kast in
       if (!moved) { moved = true; g = grab(e.touches); }
       if (e.cancelable) e.preventDefault(); // de panelen blijven staan
       if (Math.min(2, e.touches.length) !== g.n) g = grab(e.touches);
@@ -501,7 +519,7 @@ export function shelf(K) {
     if (e.key === 'ArrowLeft') to({ pos: Math.max(0, i - 1) + 0.5 }, 260);
     if (e.key === '+' || e.key === '=') to({ zoom: 1 });
     if (e.key === '-') to({ zoom: 0 });
-    if (e.key === 'Enter' && zoom > 0.5) K.open(items[i].it.id);
+    if (e.key === 'Enter' && !out) take(i);
   }
 
   return { check, changed };
