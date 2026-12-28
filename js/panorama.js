@@ -47,7 +47,7 @@ export function mountPanorama(root) {
   // Liggend: alles in één lage balk, zodat er hoogte overblijft voor de platen
   const ltabs = h('nav', { class: 'ltabs', 'aria-label': 'Panelen' }, ...mkTabs());
   const lbar = h('div', { class: 'lbar' },
-    h('div', { class: 'name' }, mark(28, 17), h('span', null, 'ShelfCare')), ltabs,
+    h('div', { class: 'name' }, mark(28, 23), h('span', null, 'ShelfCare')), ltabs,
     h('div', { class: 'acts' },
       h('button', { class: 'rbtn find', 'aria-label': 'Zoeken', onclick: () => openSearch() }, icon('search')),
       h('div', { class: 'pluses' }, plus, bplus)));
