@@ -1,10 +1,10 @@
-// De uitleg bij de eerste start, over een kast vol voorbeelden heen:
+// De uitleg zolang er nog geen boek en geen plaat in de kast staat, over een kast vol voorbeelden heen:
 //   swipe   opzij vegen door de tabbladen
 //   turn    draai je telefoon een kwartslag
 //   zoom    (liggend, in de kast) met twee vingers inzoomen naar 3D
 //   scroll  (liggend) opzij vegen langs je boeken
 //   back    houd hem weer rechtop
-// Daarna is je eigen kast terug en volgt de uitleg over de plusknoppen (js/guide.js), ook als je die al eens had gezien.
+// Daarna is je eigen, lege kast terug en volgt bij Boeken en bij Albums de uitleg over de plusknop (js/guide.js).
 import { h, svg } from './util.js';
 import { state, setSettings } from './store.js';
 import { canShelf } from './shelf.js';
@@ -20,7 +20,8 @@ let at = 0, from = null; // plek in de kast, nu en aan het begin van 'scroll'
 export const tourSeen = () => state.settings.tourSeen >= 1;
 /** Loopt de uitleg? Dan tonen Boeken, Albums en de kast de voorbeelden. */
 export const touring = () => step !== null;
-export const prepareTour = () => (tourSeen() ? null : prepareDemo());
+const wanted = () => !tourSeen() && !state.books.length && !state.albums.length;
+export const prepareTour = () => (wanted() ? prepareDemo() : null);
 
 // ---------- De schermen ----------
 const TILT = `<rect x="29" y="7" width="62" height="106" rx="12" fill="#fff" stroke="#1D1D1F" stroke-width="2.200"/><path d="M55 14.500h10" ${LINE} stroke-width="2.200"/>`
@@ -63,7 +64,7 @@ function show(next) {
 // ---------- Het verloop ----------
 /** hooks: root, pano, home(smooth) naar het eerste tabblad, draw() tekent alle tabbladen opnieuw. */
 export function startTour(h2) {
-  if (tourSeen() || touring()) return;
+  if (!wanted() || touring()) return;
   hooks = h2;
   if (LOW.matches) { // begint rechtop; tot die tijd werkt alles gewoon
     LOW.addEventListener('change', () => { startTour(h2); hooks.draw(); }, { once: true });
@@ -111,6 +112,7 @@ function seen({ zoom, pos }) {
     if (zoom > 0.7) timer ||= setTimeout(() => { timer = 0; show('scroll'); }, 1100);
     else { clearTimeout(timer); timer = 0; }
   } else if (step === 'scroll') {
+    if (zoom < 0.15) { show('zoom'); return; } // weer uitgezoomd past alles in beeld en valt er niets te vegen
     from ??= at;
     if (Math.abs(at - from) < 1.2) return;
     veil.classList.add('busy');
@@ -132,5 +134,6 @@ function finish() {
 export const demoShelf = {
   panel: 0, label: 'Voorbeeldkast met boeken', what: 'books', list: () => demo.books,
   colors: (b) => b.colors, quiet: true, seen,
-  open: () => { if (step === 'zoom') show('scroll'); else if (step === 'scroll') show('back'); }, hold: () => {}, // er gaat geen boek open: een tik brengt je verder
+  // Een gepakt boek gaat hier niet open maar schuift terug; bij het vegen telt de tik als verder gaan
+  open: () => { if (step === 'scroll') show('back'); }, hold: () => {},
 };

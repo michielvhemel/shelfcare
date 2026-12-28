@@ -58,7 +58,7 @@ export function mountPanorama(root) {
   els = { root, pano, title, panels, tabs, trow, bar, ltabs, lbar, pluses: [[fab, plus], [bfab, bplus]], fab, bfab };
 
   if (SDA) root.classList.add('sda');
-  if (!tourSeen()) startTour({ root, pano, home, draw: () => { renderBooks(); renderAlbums(); } });
+  startTour({ root, pano, home, draw: () => { renderBooks(); renderAlbums(); } });
   pano.addEventListener('scroll', schedule, { passive: true });
   panels.forEach((p, i) => {
     p.addEventListener('scroll', () => { tops[i] = p.scrollTop; markSoon(i); schedule(); pullIndicator(p); }, { passive: true });
@@ -242,35 +242,16 @@ async function pullRefresh() {
 function renderAll() { renderBooks(); renderAlbums(); renderWish(); drawSettings(); }
 const inner = (i) => els.panels[i].querySelector('.panel-inner');
 
-// Boeken en Albums leggen elk één keer hun eigen plusknop uit; na de eerste keuze komt dat niet meer terug.
-// Staat er al iets in de kast, dan ligt de uitleg eroverheen en is hij ook klaar zodra je de knop weer sluit;
-// anders zou hij je kast blijven bedekken. `done`: vanaf deze waarde van de instelling is de uitleg gezien.
-function lesson({ tab, kind, key, done, list, render, fab }) {
+// Na de rondleiding (js/tour.js) leggen Boeken en Albums elk hun eigen plusknop uit, zolang daar nog niets staat. Na de
+// eerste keuze komt dat niet meer terug. `done`: vanaf deze waarde van de instelling is de uitleg gezien.
+function lesson({ kind, key, done, render, fab }) {
   const seen = () => !tourSeen() || state.settings[key] >= done;
-  const end = () => {
-    if (seen()) return;
-    setSettings({ [key]: done }).catch(console.error);
-    if (!list().length) render(); else guide.el.classList.add('done');
-  };
+  const end = () => { if (!seen()) { setSettings({ [key]: done }).catch(console.error); render(); } };
   const guide = mountGuide(() => { end(); fab().shut(); }, kind);
-  guide.el.style.left = `calc(var(--pw) * ${tab})`; // telt alleen als hij over de kast ligt
-  if (tab === ALBUMS) guide.el.style.setProperty('--veil', 'linear-gradient(90deg,#F9F2F7,#FCF1F3 50%,#FDF3F0)'); // de tint van dit tabblad
-  return {
-    end,
-    step(open) {
-      if (!open && guide.el.classList.contains('over')) end();
-      if (!seen()) guide.step(open);
-    },
-    show() {
-      if (seen()) { if (!guide.el.classList.contains('done')) guide.el.remove(); return; }
-      const filled = list().length > 0;
-      guide.over(filled);
-      (filled ? els.pano.firstChild : inner(tab)).append(guide.el);
-    },
-  };
+  return { end, step: guide.step, show: (box) => { if (!seen()) box.append(guide.el); } };
 }
-const bookLesson = lesson({ tab: BOOKS, kind: 'boek', key: 'bookGuideSeen', done: 1, list: booksSorted, render: () => renderBooks(), fab: () => els.bfab });
-const albumLesson = lesson({ tab: ALBUMS, kind: 'plaat', key: 'guideSeen', done: 2, list: albumsSorted, render: () => renderAlbums(), fab: () => els.fab });
+const bookLesson = lesson({ kind: 'boek', key: 'bookGuideSeen', done: 1, render: () => renderBooks(), fab: () => els.bfab });
+const albumLesson = lesson({ kind: 'plaat', key: 'guideSeen', done: 2, render: () => renderAlbums(), fab: () => els.fab });
 
 export function renderAlbums() {
   const list = touring() ? demo.albums : albumsSorted();
@@ -279,7 +260,7 @@ export function renderAlbums() {
     box.replaceChildren(h('span', { class: 'subline' }, '0 platen'),
       emptyState({ title: 'Je collectie is nog leeg', text: 'Voeg je eerste plaat toe met de camera of zoek hem op.', button: 'Eerste plaat toevoegen', onclick: () => openAdd() }));
     // Liggend staat de plus in de balk en blijft het gewone lege scherm staan (app.css)
-    albumLesson.show();
+    albumLesson.show(box);
     return;
   }
   const grid = h('div', { class: 'grid3' });
@@ -291,7 +272,6 @@ export function renderAlbums() {
     grid.append(t);
   }
   box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'plaat', 'platen')), grid);
-  albumLesson.show();
 }
 
 export function renderBooks() {
@@ -299,7 +279,7 @@ export function renderBooks() {
   if (!list.length) {
     box.replaceChildren(h('span', { class: 'subline' }, '0 boeken'),
       emptyState({ title: 'Nog geen boeken', text: 'Zoek je eerste boek op, of scan de barcode achterop.', button: 'Eerste boek toevoegen', onclick: () => openBookAdd() }));
-    bookLesson.show();
+    bookLesson.show(box);
     return;
   }
   const grid = h('div', { class: 'grid3 books3' });
@@ -311,7 +291,6 @@ export function renderBooks() {
     grid.append(t);
   }
   box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'boek', 'boeken')), grid);
-  bookLesson.show();
 }
 
 // Twee lijsten onder elkaar: eerst de boeken, dan de platen. Elk kopje heeft zijn eigen plus: het boekje en

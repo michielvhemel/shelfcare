@@ -38,13 +38,12 @@ const BOOKBACK = bound(`<path d="M28 22h40M28 32h50M28 42h34M28 52h46M28 62h28" 
 
 const KINDS = {
   plaat: { art: [LIST(false), FRONT, BACK], add: () => openAdd(), first: 'voor je eerste plaat', head: 'Pak je eerste plaat erbij',
-    more: 'voor nog een plaat', moreHead: 'Pak een plaat erbij',
     search: 'Typ de artiest of het album en tik op je plaat.', photo: 'Fotografeer de hoes' },
   boek: { art: [LIST(true), BOOKFRONT, BOOKBACK], add: () => openBookAdd(), first: 'voor je eerste boek', head: 'Pak je eerste boek erbij',
-    more: 'voor nog een boek', moreHead: 'Pak een boek erbij', search: 'Typ de titel of de schrijver en tik op je boek.', photo: 'Fotografeer de omslag' },
+    search: 'Typ de titel of de schrijver en tik op je boek.', photo: 'Fotografeer de omslag' },
 };
 
-/** onDone: er is een optie gekozen. over(true) legt de uitleg over een gevulde kast heen. */
+/** onDone: er is een optie gekozen. */
 export function mountGuide(onDone, kind = 'plaat') {
   const K = KINDS[kind], note = h('span', null, K.first), head = h('h3', null, K.head);
   const option = (cls, go, art, title, text) => h('button', { class: `gopt ${cls}`, onclick: () => { onDone(); go(); } },
@@ -64,10 +63,5 @@ export function mountGuide(onDone, kind = 'plaat') {
             option('', () => openCamera('barcode', kind), K.art[2], 'Of scan de barcode', 'Achterop, hij leest vanzelf.')))),
       h('div', { class: 'glow' },
         arrows(arrow('M104 128C104 148 117 161 137 168', 'M127 154L138 168.500L120 172') + arrow('M286 128C286 148 273 161 253 168', 'M263 154L252 168.500L270 172')))));
-  const over = (on) => {
-    el.classList.toggle('over', on);
-    note.textContent = on ? K.more : K.first;
-    head.textContent = on ? K.moreHead : K.head;
-  };
-  return { el, over, step: (open) => el.classList.toggle('open', open) };
+  return { el, step: (open) => el.classList.toggle('open', open) };
 }
