@@ -7,7 +7,7 @@ export const CHANGELOG = [
     items: [
       'Veeg opzij door de app en draai je telefoon voor de hele kast.',
       'Zoom in met twee vingers voor 3D en veeg langs de boeken. Je probeert het meteen zelf.',
-      'Houd je telefoon weer rechtop en je ziet hoe je je eigen boeken en platen toevoegt.',
+      'Houd je telefoon weer rechtop. Bij Boeken en bij Albums zie je hoe je er zelf iets bij zet.',
       'De voorbeelden verdwijnen vanzelf en komen nooit in je collectie of backup.',
     ],
   },

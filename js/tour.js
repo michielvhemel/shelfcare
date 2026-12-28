@@ -86,7 +86,7 @@ export function startTour(h2) {
     if (step !== 'swipe' || LOW.matches || pano.scrollLeft < 24) return;
     veil.classList.add('done');
     clearTimeout(timer);
-    timer = setTimeout(afterSwipe, 600);
+    timer = setTimeout(afterSwipe, 1000);
   }, { passive: true, signal });
   LOW.addEventListener('change', turned, { signal });
   addEventListener('resize', turned, { signal }); // iOS meldt een draai niet altijd

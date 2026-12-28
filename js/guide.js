@@ -38,6 +38,7 @@ const BOOKBACK = bound(`<path d="M28 22h40M28 32h50M28 42h34M28 52h46M28 62h28" 
 
 const KINDS = {
   plaat: { art: [LIST(false), FRONT, BACK], add: () => openAdd(), first: 'voor je eerste plaat', head: 'Pak je eerste plaat erbij',
+    more: 'voor nog een plaat', moreHead: 'Pak een plaat erbij',
     search: 'Typ de artiest of het album en tik op je plaat.', photo: 'Fotografeer de hoes' },
   boek: { art: [LIST(true), BOOKFRONT, BOOKBACK], add: () => openBookAdd(), first: 'voor je eerste boek', head: 'Pak je eerste boek erbij',
     more: 'voor nog een boek', moreHead: 'Pak een boek erbij', search: 'Typ de titel of de schrijver en tik op je boek.', photo: 'Fotografeer de omslag' },

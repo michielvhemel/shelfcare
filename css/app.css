@@ -505,8 +505,8 @@ img{display:block}
 /* Over een gevulde boekenkast: eerst alleen een zachte waas achter de pijl, met open knop over alle boeken */
 .guide.over{position:absolute;left:0;top:0;bottom:0;width:var(--pw);pointer-events:none;transition:opacity .3s}
 .guide.over::before,.guide.over::after{content:'';position:absolute;left:0;right:0;bottom:0;transition:opacity .3s}
-.guide.over::before{height:340px;background:var(--grad-opening);-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%)}
-.guide.over::after{top:0;background:var(--grad-opening);opacity:0}
+.guide.over::before{height:340px;background:var(--veil,var(--grad-opening));-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%)}
+.guide.over::after{top:0;background:var(--veil,var(--grad-opening));opacity:0}
 .guide.over.open::after{opacity:1}
 .guide.over.open{pointer-events:auto}
 .guide.over .gstep{z-index:1}
@@ -520,6 +520,10 @@ img{display:block}
 .swipehint .glow{bottom:auto;top:calc(50% - 130px)}
 .swipehint .gsub{position:absolute;left:0;right:0;top:184px;margin:0;font-size:13px;line-height:18px;text-align:center;color:var(--grey-2)}
 .intro .panel{touch-action:pan-x}
+/* Vegen gaat in de uitleg van Boeken tot en met Albums */
+.intro .pano-inner{width:calc(var(--pw) * 2);background-size:calc(var(--pw) * 4) 100%}
+.intro .panel:nth-child(n+3){display:none}
+.tour.turn{pointer-events:auto}
 /* Draai je telefoon: de tekening doet het voor */
 .tour:is(.turn,.back){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:var(--sb)}
 .tour:is(.turn,.back) :is(.gnote,.gsub){position:static;transform:none}
@@ -700,11 +704,11 @@ body:has(>.opening) .swipehint,body:has(>.opening) .swipehint *{animation-play-s
 /* Soepel horizontaal vegen: titel en kopjes via scroll-gestuurde animatie (Safari 26+) */
 .sda{timeline-scope:--pano}
 .sda .pano{scroll-timeline:--pano x}
-.sda .big-title{animation:vvhTitle linear both;animation-timeline:--pano}
-.sda .trow{animation:vvhTabs linear both;animation-timeline:--pano}
-.sda .fab{animation:vvhPlus linear both;animation-timeline:--pano}
-.sda .bfab{animation-name:vvhBook}
-.sda .topbar i{animation:vvhStrip linear both;animation-timeline:--pano}
+.sda:not(.intro) .big-title{animation:vvhTitle linear both;animation-timeline:--pano}
+.sda:not(.intro) .trow{animation:vvhTabs linear both;animation-timeline:--pano}
+.sda:not(.intro) .fab{animation:vvhPlus linear both;animation-timeline:--pano}
+.sda:not(.intro) .bfab{animation-name:vvhBook}
+.sda:not(.intro) .topbar i{animation:vvhStrip linear both;animation-timeline:--pano}
 @keyframes vvhStrip{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--pw) * -3),0,0)}}
 @keyframes vvhTitle{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--run,0px) * -1),0,0)}}
 @keyframes vvhTabs{0%{transform:translate3d(var(--o0,0px),0,0)}33.333%{transform:translate3d(var(--o1,0px),0,0)}66.667%{transform:translate3d(var(--o2,0px),0,0)}100%{transform:translate3d(var(--o3,0px),0,0)}}
@@ -713,11 +717,11 @@ body:has(>.opening) .swipehint,body:has(>.opening) .swipehint *{animation-play-s
 .pano-inner,.trow,.big-title{backface-visibility:hidden}
 .panel{contain:layout paint}
 @media (prefers-reduced-motion:reduce){
-  .sda .big-title{animation:vvhTitle linear both!important;animation-timeline:--pano!important}
-  .sda .trow{animation:vvhTabs linear both!important;animation-timeline:--pano!important}
-  .sda .fab{animation:vvhPlus linear both!important;animation-timeline:--pano!important}
-  .sda .bfab{animation-name:vvhBook!important}
-  .sda .topbar i{animation:vvhStrip linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .big-title{animation:vvhTitle linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .trow{animation:vvhTabs linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .fab{animation:vvhPlus linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .bfab{animation-name:vvhBook!important}
+  .sda:not(.intro) .topbar i{animation:vvhStrip linear both!important;animation-timeline:--pano!important}
 }
 
 /* ---------- Liggend (iPhone gekanteld) ----------

@@ -41,8 +41,8 @@ export function mountPanorama(root) {
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Panelen' }, trow);
   const bar = h('div', { class: 'topbar', 'aria-hidden': 'true' }, h('i'));
   const tint = h('div', { class: 'skytint', 'aria-hidden': 'true' });
-  const fab = mountFab({ onToggle: (on) => guide.step(on), onPick: endGuide });
-  const bfab = mountBookFab({ onToggle: bookGuideStep, onPick: endBookGuide });
+  const fab = mountFab({ onToggle: (on) => albumLesson.step(on), onPick: () => albumLesson.end() });
+  const bfab = mountBookFab({ onToggle: (on) => bookLesson.step(on), onPick: () => bookLesson.end() });
   const plus = vinylPlus({ 'aria-label': 'Plaat toevoegen', onclick: () => openAdd() });
   const bplus = bookPlus({ 'aria-label': 'Boek toevoegen', onclick: () => openBookAdd() });
 
@@ -88,6 +88,8 @@ export function mountPanorama(root) {
 let PW = 352, IW = 0, RUN = 0, OFFS = [0, 92, 188, 292];
 // Scroll-gestuurde animatie (Safari 26+): titel en kopjes schuiven bij het vegen op de GPU, zonder JavaScript per frame.
 const SDA = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: --a') && CSS.supports('timeline-scope: --a');
+/** Tijdens de uitleg (js/tour.js) is het panorama korter en klopt die animatie niet; dan rekent JavaScript het uit. */
+const onGPU = () => SDA && !els.root.classList.contains('intro');
 // Ruim scherm (zelfde grens als in app.css): titel en kopjes passen helemaal en schuiven niet mee
 const ROOMY = matchMedia('(min-width: 600px) and (min-height: 601px)');
 const pw = () => PW;
@@ -156,7 +158,7 @@ function onPano(force) {
   if (force !== true && innerWidth !== IW) { measure(); return; }
   const x = els.pano.scrollLeft;
   const f = clamp(x / PW, 0, LAST);
-  if (!SDA) {
+  if (!onGPU()) {
     const i = Math.floor(f), t = f - i;
     const off = OFFS[i] + ((OFFS[Math.min(i + 1, LAST)] - OFFS[i]) * t);
     els.title.style.transform = `translate3d(${-RUN * f / LAST}px,0,0)`;
@@ -188,7 +190,7 @@ function movePlus(f) {
   gone = q.join();
   els.pluses.forEach(([fab, plus], i) => {
     const out = q[i] > 0.99;
-    if (!SDA) fab.el.style.transform = `translate3d(0,calc(${q[i]} * var(--drop)),0)`;
+    if (!onGPU()) fab.el.style.transform = `translate3d(0,calc(${q[i]} * var(--drop)),0)`;
     plus.style.opacity = 1 - q[i]; // liggend staat hij in de balk en vervaagt hij
     fab.el.classList.toggle('weg', out);
     plus.classList.toggle('weg', out);
@@ -240,33 +242,35 @@ async function pullRefresh() {
 function renderAll() { renderBooks(); renderAlbums(); renderWish(); drawSettings(); }
 const inner = (i) => els.panels[i].querySelector('.panel-inner');
 
-// Eén keer uitleg over de plusknop; na de eerste keuze komt hij niet meer terug
-const guide = mountGuide(() => { endGuide(); els.fab.shut(); });
-const guideSeen = () => !tourSeen() || state.settings.guideSeen >= 2; // 2: de uitleg van 1.0.58, die iedereen nog één keer ziet
-function endGuide() {
-  if (guideSeen()) return;
-  setSettings({ guideSeen: 2 }).catch(console.error);
-  if (!albumsSorted().length) renderAlbums();
+// Boeken en Albums leggen elk één keer hun eigen plusknop uit; na de eerste keuze komt dat niet meer terug.
+// Staat er al iets in de kast, dan ligt de uitleg eroverheen en is hij ook klaar zodra je de knop weer sluit;
+// anders zou hij je kast blijven bedekken. `done`: vanaf deze waarde van de instelling is de uitleg gezien.
+function lesson({ tab, kind, key, done, list, render, fab }) {
+  const seen = () => !tourSeen() || state.settings[key] >= done;
+  const end = () => {
+    if (seen()) return;
+    setSettings({ [key]: done }).catch(console.error);
+    if (!list().length) render(); else guide.el.classList.add('done');
+  };
+  const guide = mountGuide(() => { end(); fab().shut(); }, kind);
+  guide.el.style.left = `calc(var(--pw) * ${tab})`; // telt alleen als hij over de kast ligt
+  if (tab === ALBUMS) guide.el.style.setProperty('--veil', 'linear-gradient(90deg,#F9F2F7,#FCF1F3 50%,#FDF3F0)'); // de tint van dit tabblad
+  return {
+    end,
+    step(open) {
+      if (!open && guide.el.classList.contains('over')) end();
+      if (!seen()) guide.step(open);
+    },
+    show() {
+      if (seen()) { if (!guide.el.classList.contains('done')) guide.el.remove(); return; }
+      const filled = list().length > 0;
+      guide.over(filled);
+      (filled ? els.pano.firstChild : inner(tab)).append(guide.el);
+    },
+  };
 }
-
-// Boeken heeft zijn eigen uitleg, los van die bij Albums. Staan er al boeken, dan ligt hij eroverheen en is hij
-// ook klaar zodra je de knop weer sluit; anders zou hij je boeken blijven bedekken.
-const bookGuide = mountGuide(() => { endBookGuide(); els.bfab.shut(); }, 'boek');
-const bookGuideSeen = () => !tourSeen() || state.settings.bookGuideSeen >= 1;
-function endBookGuide() {
-  if (bookGuideSeen()) return;
-  setSettings({ bookGuideSeen: 1 }).catch(console.error);
-  if (!booksSorted().length) renderBooks(); else bookGuide.el.classList.add('done');
-}
-function bookGuideStep(open) {
-  if (!open && bookGuide.el.classList.contains('over')) endBookGuide();
-  if (!bookGuideSeen()) bookGuide.step(open);
-}
-function showBookGuide(filled) {
-  if (bookGuideSeen()) { if (!bookGuide.el.classList.contains('done')) bookGuide.el.remove(); return; }
-  bookGuide.over(filled);
-  (filled ? els.pano.firstChild : inner(BOOKS)).append(bookGuide.el);
-}
+const bookLesson = lesson({ tab: BOOKS, kind: 'boek', key: 'bookGuideSeen', done: 1, list: booksSorted, render: () => renderBooks(), fab: () => els.bfab });
+const albumLesson = lesson({ tab: ALBUMS, kind: 'plaat', key: 'guideSeen', done: 2, list: albumsSorted, render: () => renderAlbums(), fab: () => els.fab });
 
 export function renderAlbums() {
   const list = touring() ? demo.albums : albumsSorted();
@@ -275,7 +279,7 @@ export function renderAlbums() {
     box.replaceChildren(h('span', { class: 'subline' }, '0 platen'),
       emptyState({ title: 'Je collectie is nog leeg', text: 'Voeg je eerste plaat toe met de camera of zoek hem op.', button: 'Eerste plaat toevoegen', onclick: () => openAdd() }));
     // Liggend staat de plus in de balk en blijft het gewone lege scherm staan (app.css)
-    if (!guideSeen()) box.append(guide.el);
+    albumLesson.show();
     return;
   }
   const grid = h('div', { class: 'grid3' });
@@ -287,6 +291,7 @@ export function renderAlbums() {
     grid.append(t);
   }
   box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'plaat', 'platen')), grid);
+  albumLesson.show();
 }
 
 export function renderBooks() {
@@ -294,7 +299,7 @@ export function renderBooks() {
   if (!list.length) {
     box.replaceChildren(h('span', { class: 'subline' }, '0 boeken'),
       emptyState({ title: 'Nog geen boeken', text: 'Zoek je eerste boek op, of scan de barcode achterop.', button: 'Eerste boek toevoegen', onclick: () => openBookAdd() }));
-    showBookGuide(false);
+    bookLesson.show();
     return;
   }
   const grid = h('div', { class: 'grid3 books3' });
@@ -306,7 +311,7 @@ export function renderBooks() {
     grid.append(t);
   }
   box.replaceChildren(h('span', { class: 'subline' }, plural(list.length, 'boek', 'boeken')), grid);
-  showBookGuide(true);
+  bookLesson.show();
 }
 
 // Twee lijsten onder elkaar: eerst de boeken, dan de platen. Elk kopje heeft zijn eigen plus: het boekje en
