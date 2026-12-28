@@ -7,6 +7,7 @@ import { bookCover, openBook, askDropBook } from './books.js';
 import { holdable } from './press.js';
 import { topLayer } from './sheet.js';
 import { shelf, canShelf } from './shelf.js';
+import { touring, demoShelf } from './tour.js';
 
 const mq = matchMedia('(orientation: landscape) and (max-height: 600px)');
 
@@ -18,7 +19,14 @@ export function initCoverFlow() {
     { panel: 0, label: 'Cover Flow van je boeken', what: 'books', list: booksSorted, open: openBook, hold: askDropBook, cover: bookCover, thumb: (b) => bookCover(b, { size: true }) },
   ];
   const flows = kinds.map(coverFlow), shelves = canShelf() ? kinds.map((k) => shelf({ ...k, label: k.label.replace('Cover Flow', 'Kast') })) : [];
+  const example = shelf(demoShelf); // alleen tijdens de uitleg
   const check = () => {
+    if (touring()) {
+      [...flows, ...shelves].forEach((f) => f.check(false));
+      example.check(mq.matches);
+      return;
+    }
+    example.check(false);
     const kast = !!state.settings.shelf && shelves.length > 0;
     const on = (f) => f.check(mq.matches), off = (f) => f.check(false);
     // Eerst weghalen, dan pas neerzetten: ze delen hetzelfde paneel

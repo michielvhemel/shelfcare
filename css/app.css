@@ -502,33 +502,43 @@ img{display:block}
 .gopt.big svg{height:150px}
 .gopt b{margin:5px 0 1px;font-size:15px;font-weight:600;line-height:20px;white-space:nowrap}
 .gopt span{font-size:13px;line-height:18px;color:var(--grey-2);text-wrap:balance}
-/* Over een gevulde boekenkast: eerst alleen een zachte waas achter de pijl, met open knop over alle boeken */
-.guide.over{position:absolute;left:0;top:0;bottom:0;width:var(--pw);pointer-events:none;transition:opacity .3s}
-.guide.over::before,.guide.over::after{content:'';position:absolute;left:0;right:0;bottom:0;transition:opacity .3s}
-.guide.over::before{height:340px;background:var(--grad-opening);-webkit-mask-image:linear-gradient(transparent,#000 38%);mask-image:linear-gradient(transparent,#000 38%)}
-.guide.over::after{top:0;background:var(--grad-opening);opacity:0}
-.guide.over.open::after{opacity:1}
-.guide.over.open{pointer-events:auto}
-.guide.over .gstep{z-index:1}
-.guide.over.done{opacity:0;pointer-events:none}
-.guide.over.done *{pointer-events:none}
-/* Eerste scherm: je kunt opzij vegen. De kop blijft helder, want daar staan de tabbladen */
-.swipehint{position:absolute;left:0;right:0;top:var(--head);bottom:0;z-index:9;pointer-events:none;transition:opacity .3s;
-  background:linear-gradient(rgba(249,244,250,0),rgba(249,244,250,.88) 72px)}
-.swipehint.done{opacity:0}
+/* De rondleiding (js/tour.js): een zachte waas met pijlen. De kop blijft helder, want daar staan de tabbladen */
+.swipehint{position:absolute;left:0;right:0;top:var(--head);bottom:0;z-index:11;pointer-events:none;transition:opacity .3s;animation:gveil .3s both;
+  background:linear-gradient(rgba(249,244,250,0),rgba(249,244,250,.93) 72px)}
+@keyframes gveil{from{opacity:0}}
+.swipehint.done,.swipehint.busy{opacity:0}
 .swipehint .glow{bottom:auto;top:calc(50% - 130px)}
 .swipehint .gsub{position:absolute;left:0;right:0;top:184px;margin:0;font-size:13px;line-height:18px;text-align:center;color:var(--grey-2)}
 .intro .panel{touch-action:pan-x}
-/* De pijlen beginnen pas als het openingsscherm weg is */
-body:has(>.opening) .swipehint *{animation-play-state:paused}
-@media not all and (orientation:landscape) and (max-height:600px){.intro .empty{visibility:hidden}}
+/* Vegen gaat in de uitleg van Boeken tot en met Albums */
+.intro .pano-inner{width:calc(var(--pw) * 2);background-size:calc(var(--pw) * 4) 100%}
+.intro .panel:nth-child(n+3){display:none}
+.tour.turn{pointer-events:auto}
+/* Draai je telefoon: de tekening doet het voor */
+.tour:is(.turn,.back){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:var(--sb)}
+.tour:is(.turn,.back) :is(.gnote,.gsub){position:static;transform:none}
+.turning{position:relative;width:200px;height:140px}
+.turning .phone{position:absolute;left:52px;top:10px;animation:gturn 3.2s .5s var(--ease-rise) infinite both}
+.turning.up .phone{left:28px;animation-name:gturnup}
+.turning .arrows{position:absolute;inset:0}
+@keyframes gturn{0%,15%{transform:none}45%,85%{transform:rotate(-90deg)}100%{transform:none}}
+@keyframes gturnup{0%,15%{transform:rotate(-90deg)}45%,85%{transform:none}100%{transform:rotate(-90deg)}}
+/* Liggend: de waas komt van onderen, zodat je de kast blijft zien */
+.tour:is(.zoom,.scroll){top:0;background:linear-gradient(rgba(249,244,250,0) 30%,rgba(249,244,250,.92) 64%)}
+.tour:is(.zoom,.scroll) .glow{top:auto;bottom:calc(var(--sb) - 6px);height:128px}
+.tour:is(.zoom,.scroll) .gnote{top:0}
+.tour.back{top:0;pointer-events:auto;background:rgba(249,244,250,.92)}
+.tourskip{position:absolute;right:var(--sr);bottom:max(env(safe-area-inset-bottom),10px);min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:var(--gold-dark);pointer-events:auto}
+.swipehint.done,.swipehint.done .tourskip{pointer-events:none}
+/* Alles begint pas als het openingsscherm weg is */
+body:has(>.opening) .swipehint,body:has(>.opening) .swipehint *{animation-play-state:paused}
 /* De pijl tekent zichzelf, dan verschijnt de punt */
 :is(.gstep,.swipehint) .shaft{stroke-dasharray:1 2;animation:gdraw .6s .35s var(--ease-rise) both}
 :is(.gstep,.swipehint) .head{animation:ghead .15s .9s both}
 .guide:not(.open) .two-pick :is(.shaft,.head),.guide.open .one-tap :is(.shaft,.head){animation:none}
 @keyframes gdraw{from{stroke-dashoffset:1.1}to{stroke-dashoffset:0}}
 @keyframes ghead{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){:is(.gstep,.swipehint) :is(.shaft,.head){animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.gstep,.swipehint) :is(.shaft,.head),.swipehint,.turning .phone{animation:none}}
 /* Lage schermen (iPhone SE in Safari): alleen wat nodig is */
 @media (max-height:660px){
   .panel-inner:has(.guide)>.empty{padding-top:0}
@@ -544,8 +554,7 @@ body:has(>.opening) .swipehint *{animation-play-state:paused}
 }
 /* Liggende telefoon: daar staat de plus in de balk en geldt het gewone lege scherm */
 @media (orientation:landscape) and (max-height:600px){
-  .guide,.swipehint{display:none}
-  .intro .panel{touch-action:auto}
+  .guide,.swipehint:is(.swipe,.turn){display:none}
   .panel-inner:has(.guide)>.empty,.panel-inner:has(.guide)>.empty>*{display:flex!important;opacity:1;visibility:visible}
   .panel-inner:has(.guide)>.empty>p{display:block!important}
 }
@@ -685,11 +694,11 @@ body:has(>.opening) .swipehint *{animation-play-state:paused}
 /* Soepel horizontaal vegen: titel en kopjes via scroll-gestuurde animatie (Safari 26+) */
 .sda{timeline-scope:--pano}
 .sda .pano{scroll-timeline:--pano x}
-.sda .big-title{animation:vvhTitle linear both;animation-timeline:--pano}
-.sda .trow{animation:vvhTabs linear both;animation-timeline:--pano}
-.sda .fab{animation:vvhPlus linear both;animation-timeline:--pano}
-.sda .bfab{animation-name:vvhBook}
-.sda .topbar i{animation:vvhStrip linear both;animation-timeline:--pano}
+.sda:not(.intro) .big-title{animation:vvhTitle linear both;animation-timeline:--pano}
+.sda:not(.intro) .trow{animation:vvhTabs linear both;animation-timeline:--pano}
+.sda:not(.intro) .fab{animation:vvhPlus linear both;animation-timeline:--pano}
+.sda:not(.intro) .bfab{animation-name:vvhBook}
+.sda:not(.intro) .topbar i{animation:vvhStrip linear both;animation-timeline:--pano}
 @keyframes vvhStrip{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--pw) * -3),0,0)}}
 @keyframes vvhTitle{from{transform:translate3d(0,0,0)}to{transform:translate3d(calc(var(--run,0px) * -1),0,0)}}
 @keyframes vvhTabs{0%{transform:translate3d(var(--o0,0px),0,0)}33.333%{transform:translate3d(var(--o1,0px),0,0)}66.667%{transform:translate3d(var(--o2,0px),0,0)}100%{transform:translate3d(var(--o3,0px),0,0)}}
@@ -698,11 +707,11 @@ body:has(>.opening) .swipehint *{animation-play-state:paused}
 .pano-inner,.trow,.big-title{backface-visibility:hidden}
 .panel{contain:layout paint}
 @media (prefers-reduced-motion:reduce){
-  .sda .big-title{animation:vvhTitle linear both!important;animation-timeline:--pano!important}
-  .sda .trow{animation:vvhTabs linear both!important;animation-timeline:--pano!important}
-  .sda .fab{animation:vvhPlus linear both!important;animation-timeline:--pano!important}
-  .sda .bfab{animation-name:vvhBook!important}
-  .sda .topbar i{animation:vvhStrip linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .big-title{animation:vvhTitle linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .trow{animation:vvhTabs linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .fab{animation:vvhPlus linear both!important;animation-timeline:--pano!important}
+  .sda:not(.intro) .bfab{animation-name:vvhBook!important}
+  .sda:not(.intro) .topbar i{animation:vvhStrip linear both!important;animation-timeline:--pano!important}
 }
 
 /* ---------- Liggend (iPhone gekanteld) ----------

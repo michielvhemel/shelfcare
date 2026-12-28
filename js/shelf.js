@@ -82,7 +82,7 @@ export function shelf(K) {
     canvas = h('canvas', { 'aria-hidden': 'true' });
     stage = h('div', { class: 'stage' });
     el = h('div', { class: `cf kast ${K.what}`, style: `left:calc(var(--pw) * ${K.panel})`, role: 'region', 'aria-label': K.label }, stage, canvas);
-    if (mustAsk()) {
+    if (!K.quiet && mustAsk()) {
       const b = h('button', { class: 'glass movebtn', onclick: async () => {
         if (!await askMotion()) toast('Meebewegen staat uit. Je iPhone geeft er geen toestemming voor.');
         b.remove();
@@ -231,6 +231,7 @@ export function shelf(K) {
     dirty = false;
     measure();
     draw(now);
+    K.seen?.({ zoom, pos });
   }
   function setup() {
     gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
@@ -311,6 +312,7 @@ export function shelf(K) {
   /** Kleuren van de rug: die van de hoes, of een vaste kleur uit de app zolang die er niet is */
   function look(m) {
     if (m.colors) return m.colors;
+    if (K.colors) return (m.colors = K.colors(m.it));
     const known = knownColors(m.it);
     if (known) return (m.colors = known);
     if (!m.asked) {
