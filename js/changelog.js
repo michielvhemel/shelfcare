@@ -2,13 +2,21 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
-    version: '1.0.78', date: '28 december 2026', title: 'Je kast, rug aan rug',
-    intro: 'Een eerste test van een nieuwe liggende weergave voor je boeken en platen.',
+    version: '1.0.80', date: '28 december 2026', title: 'Je kast, rug aan rug',
+    intro: 'Kantel je iPhone en je ziet je boeken of platen zoals ze thuis in de kast staan.',
     items: [
-      'Kies Kast bij Instellingen, onder Weergave, en kantel je iPhone: alle ruggen staan naast elkaar, in de kleur van hun hoes.',
+      'Alle ruggen staan naast elkaar, in de kleur van hun hoes.',
       'Zoom in met twee vingers en ze komen los van elkaar, met hun hoes in diepte.',
       'Tik op Laat meebewegen en de kast beweegt subtiel mee met je iPhone.',
-      'Cover Flow en Raster blijven gewoon beschikbaar.',
+      'Liever Cover Flow of Raster? Die kies je bij Instellingen, onder Weergave.',
+    ],
+  },
+  {
+    version: '1.0.79', date: '28 december 2026', title: 'Veeg door je kast',
+    intro: 'De uitleg laat nu eerst zien dat je opzij door de app kunt vegen.',
+    items: [
+      'Twee pijltjes wijzen je de weg. Tik ergens of veeg zelf, en ze verdwijnen.',
+      'Daarna zie je hoe je boeken en platen toevoegt, ook als je die uitleg al eens had gezien.',
     ],
   },
   {

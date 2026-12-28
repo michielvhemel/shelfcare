@@ -61,11 +61,11 @@ export function mountSettings(box, top) {
   };
 }
 
-// Liggend: Cover Flow, het raster of (als test) de kast met ruggen
+// Liggend: de kast met ruggen, Cover Flow of het raster
 function viewChoice() {
   const seg = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Albums en Boeken in liggende stand' });
-  const options = [['Cover Flow', { coverFlow: true, shelf: false }], ['Raster', { coverFlow: false, shelf: false }], ['Kast', { shelf: true }]];
-  const chosen = () => (state.settings.shelf ? 2 : state.settings.coverFlow ? 0 : 1);
+  const options = [['Kast', { shelf: true }], ['Cover Flow', { coverFlow: true, shelf: false }], ['Raster', { coverFlow: false, shelf: false }]];
+  const chosen = () => (state.settings.shelf ? 0 : state.settings.coverFlow ? 1 : 2);
   const draw = () => [...seg.children].forEach((b, i) => {
     const on = i === chosen();
     b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-selected', String(on));
