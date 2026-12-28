@@ -2,6 +2,14 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.79', date: '28 december 2026', title: 'Veeg door je kast',
+    intro: 'De uitleg laat nu eerst zien dat je opzij door de app kunt vegen.',
+    items: [
+      'Twee pijltjes wijzen je de weg. Tik ergens of veeg zelf, en ze verdwijnen.',
+      'Daarna zie je hoe je boeken en platen toevoegt, ook als je die uitleg al eens had gezien.',
+    ],
+  },
+  {
     version: '1.0.77', date: '28 december 2026', title: 'Meer contrast op je beginscherm',
     intro: 'Het icoon is gemaakt om ook zonder kleur goed herkenbaar te zijn.',
     items: [

@@ -48,6 +48,13 @@ const KINDS = {
 const arrow = (line, head) => `<path class="shaft" pathLength="1" d="${line}"/><path class="head" d="${head}"/>`;
 const arrows = (inner) => svg(`<svg class="arrows" width="390" height="240" viewBox="0 0 390 240" ${GOLD} stroke-width="3" aria-hidden="true">${inner}</svg>`);
 
+/** Eerste scherm van de uitleg: een zachte waas over de tabbladen. Zelf vangt hij niets op, zodat je er dwars doorheen kunt vegen. */
+export const swipeHint = () => h('div', { class: 'swipehint' },
+  h('div', { class: 'glow' },
+    arrows(arrow('M176 126C146 156 98 154 54 122', 'M62 144L53 121.500L77 124') + arrow('M214 126C244 156 292 154 336 122', 'M328 144L337 121.500L313 124')),
+    h('p', { class: 'gnote' }, 'Veeg opzij', h('br'), 'om door ShelfCare te bladeren'),
+    h('p', { class: 'gsub' }, 'Tik om verder te gaan')));
+
 /** onDone: er is een optie gekozen. over(true) legt de uitleg over een gevulde kast heen. */
 export function mountGuide(onDone, kind = 'plaat') {
   const K = KINDS[kind], note = h('span', null, K.first), head = h('h3', null, K.head);
