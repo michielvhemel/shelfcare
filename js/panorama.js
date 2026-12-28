@@ -14,7 +14,9 @@ import { mountFab, vinylPlus } from './fab.js';
 import { mountBookFab, bookPlus } from './bookfab.js';
 import { bookCover, openBook, askDropBook, dropBookWish } from './books.js';
 import { openBookAdd, askDoubleBook } from './bookadd.js';
-import { mountGuide, swipeHint } from './guide.js';
+import { mountGuide } from './guide.js';
+import { touring, tourSeen, startTour } from './tour.js';
+import { demo } from './demo.js';
 import { fetchTracksFor, storeImage, appleCover } from './api.js';
 import { fetchArtistPhotos } from './artistphoto.js';
 
@@ -56,7 +58,7 @@ export function mountPanorama(root) {
   els = { root, pano, title, panels, tabs, trow, bar, ltabs, lbar, pluses: [[fab, plus], [bfab, bplus]], fab, bfab };
 
   if (SDA) root.classList.add('sda');
-  if (!swipeSeen()) showSwipeHint();
+  if (!tourSeen()) startTour({ root, pano, home, draw: () => { renderBooks(); renderAlbums(); } });
   pano.addEventListener('scroll', schedule, { passive: true });
   panels.forEach((p, i) => {
     p.addEventListener('scroll', () => { tops[i] = p.scrollTop; markSoon(i); schedule(); pullIndicator(p); }, { passive: true });
@@ -136,6 +138,13 @@ function restore(i) {
 }
 export function go(i) {
   els.pano.scrollTo({ left: i * pw(), behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
+/** Naar het eerste tabblad; zonder `smooth` meteen, ook midden in een draai. */
+function home(smooth) {
+  if (smooth) { go(0); return; }
+  cur = 0;
+  els.pano.scrollTo({ left: 0, behavior: 'instant' });
+  onPano(true);
 }
 let ticking = false;
 function schedule() {
@@ -231,33 +240,9 @@ async function pullRefresh() {
 function renderAll() { renderBooks(); renderAlbums(); renderWish(); drawSettings(); }
 const inner = (i) => els.panels[i].querySelector('.panel-inner');
 
-// De uitleg begint met het vegen. Overal tikken of zelf vegen sluit dat scherm; daarna komt de uitleg over de
-// plusknoppen, ook als je die al eens had gezien.
-const swipeSeen = () => state.settings.swipeSeen >= 1;
-function showSwipeHint() {
-  const { root, pano } = els, hint = swipeHint(), off = new AbortController();
-  const showing = () => hint.getClientRects().length > 0; // liggend is hij verborgen en werkt alles gewoon
-  const end = () => {
-    off.abort();
-    setSettings({ swipeSeen: 1, guideSeen: 0, bookGuideSeen: 0 }).catch(console.error);
-    root.classList.remove('intro');
-    hint.classList.add('done');
-    setTimeout(() => hint.remove(), 300);
-    if (!albumsSorted().length) renderAlbums();
-    showBookGuide(booksSorted().length > 0);
-  };
-  const on = (type, fn) => root.addEventListener(type, fn, { capture: true, signal: off.signal });
-  // De tik sluit alleen de uitleg en doet verder niets met wat eronder ligt
-  on('pointerdown', (e) => { if (showing()) e.stopPropagation(); });
-  on('click', (e) => { if (showing()) { e.preventDefault(); e.stopPropagation(); end(); } });
-  pano.addEventListener('scroll', () => { if (showing() && Math.abs(pano.scrollLeft - cur * PW) > 24) end(); }, { passive: true, signal: off.signal });
-  root.classList.add('intro');
-  root.append(hint);
-}
-
 // Eén keer uitleg over de plusknop; na de eerste keuze komt hij niet meer terug
 const guide = mountGuide(() => { endGuide(); els.fab.shut(); });
-const guideSeen = () => !swipeSeen() || state.settings.guideSeen >= 2; // 2: de uitleg van 1.0.58, die iedereen nog één keer ziet
+const guideSeen = () => !tourSeen() || state.settings.guideSeen >= 2; // 2: de uitleg van 1.0.58, die iedereen nog één keer ziet
 function endGuide() {
   if (guideSeen()) return;
   setSettings({ guideSeen: 2 }).catch(console.error);
@@ -267,7 +252,7 @@ function endGuide() {
 // Boeken heeft zijn eigen uitleg, los van die bij Albums. Staan er al boeken, dan ligt hij eroverheen en is hij
 // ook klaar zodra je de knop weer sluit; anders zou hij je boeken blijven bedekken.
 const bookGuide = mountGuide(() => { endBookGuide(); els.bfab.shut(); }, 'boek');
-const bookGuideSeen = () => !swipeSeen() || state.settings.bookGuideSeen >= 1;
+const bookGuideSeen = () => !tourSeen() || state.settings.bookGuideSeen >= 1;
 function endBookGuide() {
   if (bookGuideSeen()) return;
   setSettings({ bookGuideSeen: 1 }).catch(console.error);
@@ -284,7 +269,7 @@ function showBookGuide(filled) {
 }
 
 export function renderAlbums() {
-  const list = albumsSorted();
+  const list = touring() ? demo.albums : albumsSorted();
   const box = inner(ALBUMS);
   if (!list.length) {
     box.replaceChildren(h('span', { class: 'subline' }, '0 platen'),
@@ -305,7 +290,7 @@ export function renderAlbums() {
 }
 
 export function renderBooks() {
-  const list = booksSorted(), box = inner(BOOKS);
+  const list = touring() ? demo.books : booksSorted(), box = inner(BOOKS);
   if (!list.length) {
     box.replaceChildren(h('span', { class: 'subline' }, '0 boeken'),
       emptyState({ title: 'Nog geen boeken', text: 'Zoek je eerste boek op, of scan de barcode achterop.', button: 'Eerste boek toevoegen', onclick: () => openBookAdd() }));

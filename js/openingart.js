@@ -165,6 +165,10 @@ function fit(g, lines, weight, max, room) {
   g.font = `${weight} ${size}px ${FONT}`;
   return size;
 }
+const joined = (lines) => lines.reduce((s, l) => (s.endsWith('-') ? s.slice(0, -1) + l : s ? `${s} ${l}` : l), '');
+export const BOOK_COUNT = BOOKS.length, SLEEVE_COUNT = RECORDS.length;
+export const bookInfo = (i) => { const [title, artist, [bg, fg]] = BOOKS[i]; return { title: joined(title), artist, colors: { bg, fg } }; };
+export const sleeveInfo = (i) => { const [artist, title] = RECORDS[i]; return { title, artist: joined(artist) }; };
 /** Voorkant van een boek, 52 x 76. */
 export function drawBook(g, i) {
   const [title, author, [paper, text, a, b], art] = BOOKS[i % BOOKS.length];
@@ -186,7 +190,7 @@ export function drawSpine(g, i) {
   const [title, , [paper, text, a]] = BOOKS[i % BOOKS.length];
   g.fillStyle = paper; g.fillRect(0, 0, 16, 76);
   g.fillStyle = a; g.fillRect(0, 5, 16, 2); g.fillRect(0, 69, 16, 2);
-  const name = title.reduce((s, l) => (s.endsWith('-') ? s.slice(0, -1) + l : s ? `${s} ${l}` : l), '');
+  const name = joined(title);
   g.save(); g.translate(8, 38); g.rotate(Math.PI / 2);
   g.fillStyle = text; g.textAlign = 'center'; g.textBaseline = 'middle';
   fit(g, [name], 700, 9, 56); g.fillText(name, 0, .5); g.restore();

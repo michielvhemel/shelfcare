@@ -1,12 +1,11 @@
 // Uitleg bij de plaatknop en de boekknop. Stap 1 wijst naar de dichte knop, stap 2 hoort bij
 // de open knop en laat zien wat je kunt doen. Kies je een van de opties, dan is de uitleg voorgoed klaar.
 import { h, svg } from './util.js';
+import { LINE, GOLD, arrow, arrows } from './arrows.js';
 import { openAdd } from './add.js';
 import { openBookAdd } from './bookadd.js';
 import { openCamera } from './camera.js';
 
-const LINE = 'fill="none" stroke="#1D1D1F" stroke-linecap="round" stroke-linejoin="round"';
-const GOLD = 'fill="none" stroke="#C8901A" stroke-linecap="round" stroke-linejoin="round"';
 const corners = (x, y, w, t) => `<path d="M${x} ${y + 9}v-9h9M${x + w - 9} ${y}h9v9M${x + w} ${y + t - 9}v9h-9M${x + 9} ${y + t}h-9v-9" ${GOLD} stroke-width="2.4"/>`;
 const sleeve = (inner) => `<rect x="10" y="10" width="102" height="102" rx="4" fill="#FDF7E9" stroke="#1D1D1F" stroke-width="2.2"/>${inner}`;
 const phone = (inner) => `<g transform="translate(92 34) rotate(7)"><rect width="62" height="106" rx="12" fill="#fff" stroke="#1D1D1F" stroke-width="2.2"/><path d="M26 7.500h10" ${LINE} stroke-width="2.2"/>${inner}</g>`;
@@ -43,17 +42,6 @@ const KINDS = {
   boek: { art: [LIST(true), BOOKFRONT, BOOKBACK], add: () => openBookAdd(), first: 'voor je eerste boek', head: 'Pak je eerste boek erbij',
     more: 'voor nog een boek', moreHead: 'Pak een boek erbij', search: 'Typ de titel of de schrijver en tik op je boek.', photo: 'Fotografeer de omslag' },
 };
-
-// Pijltjes staan op vaste afstand van de knop; pathLength 1 laat ze zichzelf tekenen (app.css)
-const arrow = (line, head) => `<path class="shaft" pathLength="1" d="${line}"/><path class="head" d="${head}"/>`;
-const arrows = (inner) => svg(`<svg class="arrows" width="390" height="240" viewBox="0 0 390 240" ${GOLD} stroke-width="3" aria-hidden="true">${inner}</svg>`);
-
-/** Eerste scherm van de uitleg: een zachte waas over de tabbladen. Zelf vangt hij niets op, zodat je er dwars doorheen kunt vegen. */
-export const swipeHint = () => h('div', { class: 'swipehint' },
-  h('div', { class: 'glow' },
-    arrows(arrow('M176 126C146 156 98 154 54 122', 'M62 144L53 121.500L77 124') + arrow('M214 126C244 156 292 154 336 122', 'M328 144L337 121.500L313 124')),
-    h('p', { class: 'gnote' }, 'Veeg opzij', h('br'), 'om door ShelfCare te bladeren'),
-    h('p', { class: 'gsub' }, 'Tik om verder te gaan')));
 
 /** onDone: er is een optie gekozen. over(true) legt de uitleg over een gevulde kast heen. */
 export function mountGuide(onDone, kind = 'plaat') {

@@ -2,6 +2,16 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.81', date: '28 december 2026', title: 'Een rondleiding door je kast',
+    intro: 'De uitleg laat je nu stap voor stap zien wat ShelfCare kan, met een kast vol voorbeelden.',
+    items: [
+      'Veeg opzij door de app en draai je telefoon voor de hele kast.',
+      'Zoom in met twee vingers voor 3D en veeg langs de boeken. Je probeert het meteen zelf.',
+      'Houd je telefoon weer rechtop en je ziet hoe je je eigen boeken en platen toevoegt.',
+      'De voorbeelden verdwijnen vanzelf en komen nooit in je collectie of backup.',
+    ],
+  },
+  {
     version: '1.0.80', date: '28 december 2026', title: 'Je kast, rug aan rug',
     intro: 'Kantel je iPhone en je ziet je boeken of platen zoals ze thuis in de kast staan.',
     items: [
