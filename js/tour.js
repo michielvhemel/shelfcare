@@ -117,15 +117,21 @@ function turned() {
     if (!shelved) show(swiped ? 'turn' : 'swipe'); else if (!swiped) show('swipe'); else finish();
   }
 }
+const ENOUGH = 0.25; // een kwart van de weg: een duidelijke beweging met twee vingers, helemaal inzoomen hoeft niet
+let near = 0; // hoe ver ingezoomd bij het vorige beeld
 /** Meldt de voorbeeldkast bij elk beeld: hoe ver ingezoomd en op welke plek. */
 function seen({ zoom, pos }) {
   at = pos;
+  const zooming = Math.abs(zoom - near) > 0.004;
+  near = zoom;
   if (step === 'zoom') {
-    veil.classList.toggle('busy', zoom > 0.15); // uit de weg zodra je begint
-    if (zoom > 0.7) timer ||= setTimeout(() => { timer = 0; show('scroll'); }, 600);
-    else { clearTimeout(timer); timer = 0; }
+    const enough = zoom > ENOUGH;
+    veil.classList.toggle('busy', enough);
+    if (!enough || zooming) { clearTimeout(timer); timer = 0; } // pas verder als je klaar bent met zoomen
+    if (enough) timer ||= setTimeout(() => { timer = 0; show('scroll'); }, 600);
   } else if (step === 'scroll') {
     if (zoom < 0.15) { show('zoom'); return; } // weer uitgezoomd past alles in beeld en valt er niets te vegen
+    if (zooming) from = null; // schuift de kast door het zoomen, dan telt dat niet als vegen
     from ??= at;
     if (Math.abs(at - from) < 1.2) return;
     veil.classList.add('busy');

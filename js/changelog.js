@@ -2,6 +2,13 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.87', date: '28 december 2026', title: 'Sneller verder na het zoomen',
+    intro: 'In de rondleiding hoef je niet meer helemaal in te zoomen.',
+    items: [
+      'Een stukje inzoomen op je boeken is genoeg om naar de volgende stap te gaan.',
+    ],
+  },
+  {
     version: '1.0.86', date: '28 december 2026', title: 'Stap voor stap',
     intro: 'De rondleiding neemt je nu echt bij de hand: je doet elke stap even zelf.',
     items: [

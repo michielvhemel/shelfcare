@@ -1,5 +1,5 @@
 // Service worker: app werkt offline. Zware onderdelen (tekstherkenning, barcode) worden bij eerste gebruik bewaard.
-const VERSION = 'shelfcare-1.0.86';
+const VERSION = 'shelfcare-1.0.87';
 const VENDOR = 'shelfcare-vendor';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
