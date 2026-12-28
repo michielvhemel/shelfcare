@@ -15,6 +15,7 @@ import { mountBookFab, bookPlus } from './bookfab.js';
 import { bookCover, openBook, askDropBook, dropBookWish } from './books.js';
 import { openBookAdd, askDoubleBook } from './bookadd.js';
 import { mountGuide } from './guide.js';
+import { nudge } from './arrows.js';
 import { touring, tourSeen, startTour } from './tour.js';
 import { demo } from './demo.js';
 import { fetchTracksFor, storeImage, appleCover } from './api.js';
@@ -41,8 +42,8 @@ export function mountPanorama(root) {
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Panelen' }, trow);
   const bar = h('div', { class: 'topbar', 'aria-hidden': 'true' }, h('i'));
   const tint = h('div', { class: 'skytint', 'aria-hidden': 'true' });
-  const fab = mountFab({ onToggle: (on) => albumLesson.step(on), onPick: () => albumLesson.end() });
-  const bfab = mountBookFab({ onToggle: (on) => bookLesson.step(on), onPick: () => bookLesson.end() });
+  const fab = mountFab({ onToggle: (on) => albumLesson.toggled(on), onPick: () => albumLesson.end() });
+  const bfab = mountBookFab({ onToggle: (on) => bookLesson.toggled(on), onPick: () => bookLesson.end() });
   const plus = vinylPlus({ 'aria-label': 'Plaat toevoegen', onclick: () => openAdd() });
   const bplus = bookPlus({ 'aria-label': 'Boek toevoegen', onclick: () => openBookAdd() });
 
@@ -60,6 +61,7 @@ export function mountPanorama(root) {
   if (SDA) root.classList.add('sda');
   startTour({ root, pano, home, draw: () => { renderBooks(); renderAlbums(); } });
   pano.addEventListener('scroll', schedule, { passive: true });
+  holdLesson();
   panels.forEach((p, i) => {
     p.addEventListener('scroll', () => { tops[i] = p.scrollTop; markSoon(i); schedule(); pullIndicator(p); }, { passive: true });
     if (i === ALBUMS) p.addEventListener('touchend', () => { if (p.scrollTop < -72) pullRefresh(); });
@@ -109,6 +111,7 @@ function measure() {
     if (SDA) OFFS.forEach((o, k) => els.root.style.setProperty(`--o${k}`, `${-o}px`));
   }
   if (turned) els.panels.forEach((p, i) => restore(i));
+  lockSoon();
   onPano(true);
 }
 // Bij kantelen past er een ander aantal platen op een rij. Onthoud welke plaat bovenaan stond, zodat
@@ -156,6 +159,7 @@ function schedule() {
 }
 function onPano(force) {
   if (force !== true && innerWidth !== IW) { measure(); return; }
+  lockSoon();
   const x = els.pano.scrollLeft;
   const f = clamp(x / PW, 0, LAST);
   if (!onGPU()) {
@@ -246,7 +250,8 @@ const inner = (i) => els.panels[i].querySelector('.panel-inner');
 // eerste keuze komt dat niet meer terug. `done`: vanaf deze waarde van de instelling is de uitleg gezien.
 function lesson({ kind, key, done, render, fab }) {
   const seen = () => !tourSeen() || state.settings[key] >= done;
-  const end = () => { if (!seen()) { setSettings({ [key]: done }).catch(console.error); render(); } };
+  const tried = key.replace('Seen', 'Tried');
+  const end = () => { if (!seen()) { setSettings({ [key]: done }).catch(console.error); render(); lockSoon(); } };
   const guide = mountGuide(() => { end(); fab().shut(); }, kind);
   /** Zet de uitleg in het lege tabblad, met de voorbeelden onder een zachte waas op de achtergrond. */
   const show = (box, examples) => {
@@ -255,11 +260,38 @@ function lesson({ kind, key, done, render, fab }) {
     back.inert = true; // alleen decor
     if (back.querySelector('.tile')) box.append(back);
     box.append(guide.el);
+    lockSoon();
   };
-  return { end, step: guide.step, show };
+  /** De knop ging open of dicht. Is hij één keer open geweest, dan is deze stap gedaan. */
+  const toggled = (on) => {
+    guide.step(on);
+    if (!on && waits()) { setSettings({ [tried]: 1 }).catch(console.error); lockSoon(); }
+  };
+  /** Moet je hier eerst nog op de plusknop tikken? */
+  const waits = () => !seen() && guide.el.isConnected && !(state.settings[tried] >= 1);
+  return { end, toggled, show, waits, remind: () => nudge(guide.el.querySelector('.one-tap .glow')) };
 }
 const bookLesson = lesson({ kind: 'boek', key: 'bookGuideSeen', done: 1, render: () => renderBooks(), fab: () => els.bfab });
 const albumLesson = lesson({ kind: 'plaat', key: 'guideSeen', done: 2, render: () => renderAlbums(), fab: () => els.fab });
+
+// Zolang een tabblad op zijn plusknop wacht, werkt alleen die knop: niet vegen, geen andere tabbladen. Na openen en weer
+// sluiten is alles vrij, dus ook wie eerst een backup wil terugzetten kan verder. Liggend is er geen uitleg en geen slot.
+const LOWSCREEN = matchMedia('(orientation: landscape) and (max-height: 600px)');
+let locked = null, lockTimer;
+function lockSoon() { clearTimeout(lockTimer); lockTimer = setTimeout(lock, 120); } // pas als het panorama stilligt
+function lock() {
+  const here = [bookLesson, albumLesson][cur];
+  locked = !LOWSCREEN.matches && Math.abs(els.pano.scrollLeft - cur * PW) < 2 && here?.waits() ? here : null;
+  els.root.classList.toggle('locked', !!locked);
+}
+function holdLesson() {
+  const guard = (e) => {
+    if (!locked?.waits() || e.target.closest('.fab, .guide')) return;
+    e.stopPropagation();
+    if (e.type === 'click') { e.preventDefault(); locked.remind(); }
+  };
+  for (const t of ['pointerdown', 'click']) els.root.addEventListener(t, guard, { capture: true });
+}
 
 function albumGrid(list) {
   const grid = h('div', { class: 'grid3' });

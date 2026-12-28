@@ -166,7 +166,7 @@ export function shelf(K) {
   /** Haalt een boek of plaat uit de kast en opent daarna zijn pagina. Gaat die dicht, dan schuift hij weer terug. */
   function take(i) {
     const { it } = items[i];
-    if (reduceMotion()) { K.open(it.id); return; }
+    if (K.still || reduceMotion()) { K.open(it.id); return; }
     const x = along[i] + items[i].T / 2 + gap() * (i + 0.5) - place(pos);
     out = { id: it.id, dir: x > 0 ? 1 : -1, t: 0, from: 0, at: performance.now(), back: false, opened: false };
     wake();
