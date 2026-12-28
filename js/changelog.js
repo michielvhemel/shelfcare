@@ -2,6 +2,14 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.77', date: '28 december 2026', title: 'Meer contrast op je beginscherm',
+    intro: 'Het icoon is gemaakt om ook zonder kleur goed herkenbaar te zijn.',
+    items: [
+      'Een goudgeel boek en een witte plaat op zwart, voor meer contrast als je iPhone de iconen transparant toont.',
+      'Je ziet het nieuwe icoon als je ShelfCare opnieuw aan je beginscherm toevoegt.',
+    ],
+  },
+  {
     version: '1.0.76', date: '28 december 2026', title: 'Een groter app-icoon',
     intro: 'Het logo vult het icoon nu beter, zodat je ShelfCare sneller terugvindt.',
     items: [
