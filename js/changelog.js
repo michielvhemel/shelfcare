@@ -2,6 +2,14 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.75', date: '28 december 2026', title: 'Een nieuw logo',
+    intro: 'Een boek met de S en een plaat met de C: ShelfCare heeft nu een eigen gezicht.',
+    items: [
+      'Het nieuwe logo staat op het app-icoon, bij Instellingen en in de balk als je je iPhone kantelt.',
+      'Je ziet het ook op een lege plank en in het tabblad van je browser.',
+    ],
+  },
+  {
     version: '1.0.74', date: '28 december 2026', title: 'Maak kennis met ShelfCare',
     intro: 'De app heeft een nieuwe naam en een nieuw adres, voor je boeken én je platen.',
     items: [

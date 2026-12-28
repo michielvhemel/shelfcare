@@ -20,7 +20,7 @@ export function mountSettings(box, top) {
   const bbtn = h('button', { class: 'btn gold' }, 'Maak backup nu');
   bbtn.onclick = () => doSave(bbtn, makeBackup, 'Backup maken…', async () => { await markBackedUp(); toast(viaShare() ? 'Backup bewaard' : 'Backup gedownload'); });
   const backup = h('div', { class: 'bcard' },
-    h('div', { class: 'hd' }, mark(40, 25), h('span', { style: 'display:flex;flex-direction:column' }, h('b', null, 'Volledige backup'), last)),
+    h('div', { class: 'hd' }, mark(40, 33), h('span', { style: 'display:flex;flex-direction:column' }, h('b', null, 'Volledige backup'), last)),
     bbtn,
     h('p', { class: 'hint', style: 'margin:0' }, `Eén Excel-bestand met je hele collectie, ook handig zonder de app. Hiermee zet je alles in één keer terug. ${viaShare() ? 'Kies “Bewaar in Bestanden” en je map in iCloud Drive.' : 'Het bestand komt in je map Downloads.'}`));
   const view = viewChoice();
@@ -128,7 +128,7 @@ async function startRestore() {
     };
     s.body.append(
       h('h2', { style: 'text-align:center;margin-top:8px' }, 'Alles vervangen?'),
-      h('div', { class: 'bcard' }, h('div', { class: 'hd' }, mark(40, 25), h('span', { style: 'display:flex;flex-direction:column;min-width:0' },
+      h('div', { class: 'bcard' }, h('div', { class: 'hd' }, mark(40, 33), h('span', { style: 'display:flex;flex-direction:column;min-width:0' },
         h('b', { class: 'one' }, file.name.replace(/\.(vvh|xlsx)$/i, '')),
         h('span', null, `${plural(manifest.counts.albums, 'plaat', 'platen')}${withBooks(manifest.counts)} · ${wished(manifest.counts)} op wishlist${manifest.createdAt ? ` · ${fmtDateTime(manifest.createdAt)}` : ''}`)))),
       unclear ? h('div', { class: 'bcard', style: 'background:var(--tint-gold);gap:4px' }, h('b', null, unclear === 1 ? 'Eén ding is nog onduidelijk' : `${unclear} dingen zijn nog onduidelijk`),
@@ -200,7 +200,7 @@ const secs = (ms) => `${(ms / 1000).toFixed(2).replace('.', ',')} s`;
 function openDevInfo() {
   openSheet((s) => {
     s.body.append(h('div', { class: 'bar' }, h('h2', null, 'Ontwikkelaarsinfo'), h('button', { class: 'rbtn glass', 'aria-label': 'Sluiten', onclick: () => s.close() }, icon('close'))),
-      h('div', { class: 'bcard' }, h('div', { class: 'hd' }, mark(40, 25), h('span', { style: 'display:flex;flex-direction:column' }, h('b', null, 'ShelfCare'), h('span', null, `Versie ${APP_VERSION}`))),
+      h('div', { class: 'bcard' }, h('div', { class: 'hd' }, mark(40, 33), h('span', { style: 'display:flex;flex-direction:column' }, h('b', null, 'ShelfCare'), h('span', null, `Versie ${APP_VERSION}`))),
         h('p', { class: 'hint', style: 'margin:0' }, `Laatste start: platen klaar na ${secs(startup.ready)}, langste hapering ${secs(startup.hitch)}`)),
       h('span', { class: 'seclabel' }, 'Versiegeschiedenis'),
       ...CHANGELOG.map((v) => h('article', { class: 'bcard vers' },
