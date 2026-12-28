@@ -2,6 +2,14 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.84', date: '28 december 2026', title: 'De voorbeelden blijven nog even',
+    intro: 'De laatste stap van de rondleiding sluit nu mooi aan op de rest.',
+    items: [
+      'Bij de uitleg over toevoegen zie je de voorbeeldboeken en voorbeeldplaten zacht op de achtergrond.',
+      'Kies je hoe je iets toevoegt, dan maken ze plaats voor je eigen kast.',
+    ],
+  },
+  {
     version: '1.0.83', date: '28 december 2026', title: 'Een rondleiding door je kast',
     intro: 'De uitleg laat je nu stap voor stap zien wat ShelfCare kan, met een kast vol voorbeelden.',
     items: [

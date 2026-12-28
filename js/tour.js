@@ -4,12 +4,12 @@
 //   zoom    (liggend, in de kast) met twee vingers inzoomen naar 3D
 //   scroll  (liggend) opzij vegen langs je boeken
 //   back    houd hem weer rechtop
-// Daarna is je eigen, lege kast terug en volgt bij Boeken en bij Albums de uitleg over de plusknop (js/guide.js).
+// Daarna volgt bij Boeken en bij Albums de uitleg over de plusknop (js/guide.js), met de voorbeelden nog op de achtergrond.
 import { h, svg } from './util.js';
 import { state, setSettings } from './store.js';
 import { canShelf } from './shelf.js';
 import { arrow, arrows, GOLD, LINE } from './arrows.js';
-import { demo, prepareDemo, dropDemo } from './demo.js';
+import { demo, prepareDemo } from './demo.js';
 
 const LOW = matchMedia('(orientation: landscape) and (max-height: 600px)'); // zelfde grens als de kast (js/coverflow.js)
 const ROOMY = matchMedia('(min-width: 600px) and (min-height: 601px)'); // tablet of computer: daar is geen liggende kast
@@ -21,7 +21,9 @@ export const tourSeen = () => state.settings.tourSeen >= 1;
 /** Loopt de uitleg? Dan tonen Boeken, Albums en de kast de voorbeelden. */
 export const touring = () => step !== null;
 const wanted = () => !tourSeen() && !state.books.length && !state.albums.length;
-export const prepareTour = () => (wanted() ? prepareDemo() : null);
+// Ook daarna nog, zolang de uitleg over een plusknop bij een leeg tabblad staat: daar liggen de voorbeelden achter
+const lessonDue = () => tourSeen() && ((!state.books.length && !(state.settings.bookGuideSeen >= 1)) || (!state.albums.length && !(state.settings.guideSeen >= 2)));
+export const prepareTour = () => (wanted() || lessonDue() ? prepareDemo() : null);
 
 // ---------- De schermen ----------
 const TILT = `<rect x="29" y="7" width="62" height="106" rx="12" fill="#fff" stroke="#1D1D1F" stroke-width="2.200"/><path d="M55 14.500h10" ${LINE} stroke-width="2.200"/>`
@@ -127,7 +129,6 @@ function finish() {
   setSettings({ tourSeen: 1, guideSeen: 0, bookGuideSeen: 0 }).catch(console.error);
   hooks.home();
   hooks.draw();
-  dropDemo();
 }
 
 /** De kast van de uitleg; hij staat naast de gewone kasten in js/coverflow.js. */

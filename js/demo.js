@@ -25,4 +25,3 @@ export async function prepareDemo() {
   demo.books = books.map((b) => ({ ...b, ratio: 0.684 }));
   demo.albums = await make(SLEEVE_COUNT, sleeveInfo, 'plaat', (i) => picture(111, 111, 3, (g) => drawSleeve(g, i)));
 }
-export function dropDemo() { demo.books = []; demo.albums = []; }
