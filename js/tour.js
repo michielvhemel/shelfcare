@@ -132,5 +132,5 @@ function finish() {
 export const demoShelf = {
   panel: 0, label: 'Voorbeeldkast met boeken', what: 'books', list: () => demo.books,
   colors: (b) => b.colors, quiet: true, seen,
-  open: () => { if (step === 'scroll') show('back'); }, hold: () => {},
+  open: () => { if (step === 'zoom') show('scroll'); else if (step === 'scroll') show('back'); }, hold: () => {}, // er gaat geen boek open: een tik brengt je verder
 };
