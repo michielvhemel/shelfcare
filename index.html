@@ -35,6 +35,8 @@
   sessionStorage.removeItem('vvh-opening');
   if (from === 'skip' || matchMedia('(prefers-reduced-motion: reduce)').matches) el.remove();
   else if (from) el.dataset.from = from;
+  // Staat er al iets in de kast, dan de korte opening (zie rememberFilled in js/opening.js)
+  if (localStorage.getItem('shelfcare-gevuld')) el.dataset.short = '1';
 })();
 </script>
 <noscript>Deze app heeft JavaScript nodig.</noscript>

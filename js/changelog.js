@@ -2,6 +2,15 @@
 // Bij elke update: nieuw blok bovenaan én hetzelfde nummer in VERSION in sw.js (zie CLAUDE.md).
 export const CHANGELOG = [
   {
+    version: '1.0.88', date: '29 december 2026', title: 'Sneller bij je kast',
+    intro: 'Staat er al iets in je kast, dan opent ShelfCare met een korte versie van de opening.',
+    items: [
+      'De opening duurt nog geen vier seconden, in plaats van bijna tien.',
+      'De kast, de rijen, de naam en je eigen omslagen zitten er nog steeds in. Alleen de vraag aan het begin vervalt.',
+      'Is je kast nog leeg, dan zie je de volledige opening.',
+    ],
+  },
+  {
     version: '1.0.87', date: '28 december 2026', title: 'Sneller verder na het zoomen',
     intro: 'In de rondleiding hoef je niet meer helemaal in te zoomen.',
     items: [
