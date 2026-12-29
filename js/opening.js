@@ -6,7 +6,11 @@ import { drawBook, drawSpine, drawSleeve } from './openingart.js';
 const el = document.querySelector('.opening');
 
 // ---------- Tijdlijn, in seconden ----------
-const T = { ask: .1, shelf: .5, table: 1.8, legs: 2.75, askOut: 3.5, tidy: 3.75, tag: 4.75, logo: 5.65, app: 8.15, fade: 9.45, end: 9.8 };
+// Staan er al boeken of platen in de app, dan speelt de korte versie: zonder de vraag, want je kast is al gevuld.
+const FULL = { ask: .1, shelf: .5, table: 1.8, legs: 2.75, askOut: 3.5, tidy: 3.75, tag: 4.75, logo: 5.65, app: 8.15, fade: 9.45, end: 9.8, wave: .08, pace: 1, swap: 3 };
+const SHORT = { ask: Infinity, shelf: 0, table: .1, legs: .3, askOut: Infinity, tidy: .85, tag: 1.4, logo: 1.6, app: 2.5, fade: 3.45, end: 3.7, wave: .02, pace: .72, swap: .6 };
+const T = el?.dataset.short ? SHORT : FULL;
+const P = T.pace; // zoveel korter duurt elke beweging
 
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -20,6 +24,12 @@ const prog = (at, dur) => clamp((t - at) / dur);
 export const openingDone = new Promise((r) => { finish = r; });
 /** Hoe ver de opening is in ms, of null als hij voorbij is. */
 export const openingAt = () => (running ? t * 1000 : null);
+/** Hoe lang de opening duurt, en tot wanneer een nieuwe versie er ongemerkt in kan wisselen, in ms. */
+export const OPENING_MS = T.end * 1000, SWAP_MS = T.swap * 1000;
+/** Onthoudt of er iets in de kast staat; index.html kiest daarmee bij de volgende start de korte of de volledige opening. */
+export function rememberFilled(filled) {
+  try { if (filled) localStorage.setItem('shelfcare-gevuld', '1'); else localStorage.removeItem('shelfcare-gevuld'); } catch {}
+}
 /** Herlaadt de app voor een nieuwe versie; de opening gaat verder op `at` ms, of blijft weg bij 'skip'. */
 export function reloadAt(at) {
   sessionStorage.setItem('vvh-opening', at === 'skip' ? at : String(Math.round(at)));
@@ -76,7 +86,7 @@ const LEGS = [['p', 93, 838, -14], ['b', 309, 838, 10], ['b', 130, 838, -20], ['
 const isBook = (k) => k === 'b' || k === 'r';
 const reach = (w, h, a) => Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)); // hoogte van een gedraaid vlak
 const messy = [];
-for (const [list, top, at, dur] of [[SHELF, true, (i) => T.shelf + .1 + i * .08, .75], [TABLE, false, (i) => T.table + .1 + i * .08, .7], [LEGS, false, () => T.legs, .6]]) {
+for (const [list, top, at, dur] of [[SHELF, true, (i) => T.shelf + .1 * P + i * T.wave, .75 * P], [TABLE, false, (i) => T.table + .1 * P + i * T.wave, .7 * P], [LEGS, false, () => T.legs, .6 * P]]) {
   list.forEach(([k, x, floor, deg], i) => messy.push({ k, book: isBook(k), w: SIZE[k][0], h: SIZE[k][1], x, floor, a: deg * Math.PI / 180, top, side: x < 195 ? -1 : 1, at: at(i), dur }));
 }
 const tall = (o, a) => (o.k === 'd' ? o.h : reach(o.w, o.h, a));
@@ -198,7 +208,9 @@ function tint(u, k) {
   return lerp(TINTS[x][k], TINTS[y][k], clamp((u - a) / (b - a)));
 }
 const DRIFT = [[0, 0, 0], [2.3, 1, .41], [4.9, 2, .39], [7.5, 3, 0]]; // tijd, tabblad, snelheid
+const tone = () => t * FULL.end / T.end; // de kleuren lopen in elke versie even ver
 function drift() {
+  const t = tone();
   if (t >= 7.5) return 3;
   let i = 0;
   while (t > DRIFT[i + 1][0]) i++;
@@ -214,7 +226,7 @@ function background() {
     px = sg.createImageData(w, h); px.data.fill(255);
     noise = Float32Array.from({ length: w * h }, () => Math.random() - .5);
   }
-  const p = drift(), e = prog(7.3, 2.15), f = e * e * e * (e * (e * 6 - 15) + 10), d = px.data;
+  const p = drift(), e = clamp((tone() - 7.3) / 2.15), f = e * e * e * (e * (e * 6 - 15) + 10), d = px.data;
   for (let x = 0; x < w; x++) {
     const u = x / w, [r, g, b] = [0, 1, 2].map((k) => lerp(tint((u + p) / 4, k), tint(u / 4, k), f));
     for (let i = x; i < w * h; i += w) { const n = noise[i]; d[i * 4] = r + n; d[i * 4 + 1] = g + n; d[i * 4 + 2] = b + n; }
@@ -229,7 +241,7 @@ function background() {
 const shelfX = (x) => topX + (x - 195) * S, shelfY = (y) => topY + (y - 66) * S;
 const floorX = (x) => botX + (x - 195) * S, floorY = (y) => H - (844 - y) * S;
 function furniture() {
-  const a = 1 - io(prog(T.tidy, .6));
+  const a = 1 - io(prog(T.tidy, .6 * P));
   if (!a) return;
   c.globalAlpha = a;
   for (const [x, y, X, Y] of [[20, 66, 141, 186], [147, 66, 370, 186], [20, 192, 249, 304.5], [255, 192, 370, 304.5]]) {
@@ -263,21 +275,21 @@ function pose(o) {
       alpha = clamp(e / .3); zoom = lerp(1.06, 1, down);
       sx = floorX(o.x); sy = floorY(o.floor - tall(o, a) / 2 - (1 - down) * 34);
     }
-    const k = io(prog(T.tidy + o.r / o.n * .35, .95));
+    const k = io(prog(T.tidy + o.r / o.n * .35 * P, .95 * P));
     p = { x: lerp(sx, x, k), y: lerp(sy, y, k) - Math.sin(k * Math.PI) * 14, w: lerp(o.w * S * zoom, w, k), h: lerp(o.h * S * zoom, h, k),
       a: lerp(a, 0, k), alpha, rad: lerp((o.book ? 3 : 5) * S, rad, k), peek: o.k === 'p' ? 1 - k : 0, open: o.k === 'r' ? k : 1 };
   } else {
-    const k = prog(T.tidy + .45 + o.r / o.n * .75, .8);
+    const k = prog(T.tidy + (.45 + o.r / o.n * .75) * P, .8 * P);
     if (!k) return null;
     p = { x: lerp(o.book ? -60 : W + 60, x, out(k)), y, w, h, a: 0, alpha: 1, rad, peek: 0, open: 1 };
   }
   if (t > T.app) {
     const to = o.g != null && target?.covers[o.g];
     if (to) {
-      const q = prog(T.app + .3 + (o.g % 3) * .05, .9), k = io(q);
+      const q = prog(T.app + (.3 + (o.g % 3) * .05) * P, .9 * P), k = io(q);
       p.turn = clamp((q - .12) / .8);
       p.x = lerp(p.x, to.x, k); p.y = lerp(p.y, to.y, k); p.w = lerp(p.w, to.w, k); p.h = lerp(p.h, to.h, k);
-    } else p.x += (o.book ? -1 : 1) * (edge + w + 30) * io(prog(T.app, .5));
+    } else p.x += (o.book ? -1 : 1) * (edge + w + 30) * io(prog(T.app, .5 * P));
   }
   return p;
 }
@@ -305,14 +317,14 @@ function drawText() {
   const q = out(prog(T.ask, 1.1)), qo = prog(T.askOut, .6);
   ask.style.opacity = q * (1 - qo);
   ask.style.transform = `translate(-50%,calc(-50% + ${(1 - q) * 12 - qo * 12}px))`;
-  const g = out(prog(T.tag, .7)), up = io(prog(T.logo - .4, .65));
-  tag.style.opacity = g * (1 - prog(T.app - .3, .35));
+  const g = out(prog(T.tag, .7 * P)), up = io(prog(T.logo - .4 * P, .65 * P));
+  tag.style.opacity = g * (1 - prog(T.app - .3 * P, .35 * P));
   tag.style.transform = `translate(-50%,${(1 - g) * 12 + (1 - up) * 34}px)`;
   // De naam gaat eerst omhoog en groeit dan door tot de kop van de app
-  const l = out(prog(T.logo + .15, .8)), z = (tagW + 1) / logoW, to = target?.title;
-  const rise = to ? out(prog(T.app + .05, .8)) : 0, grow = to ? io(prog(T.app + .25, .95)) : 0;
+  const l = out(prog(T.logo + .15 * P, .8 * P)), z = (tagW + 1) / logoW, to = target?.title;
+  const rise = to ? out(prog(T.app + .05 * P, .8 * P)) : 0, grow = to ? io(prog(T.app + .25 * P, .95 * P)) : 0;
   const x = lerp((W - tagW) / 2 - 2, to?.x ?? 0, grow), y = lerp(H / 2 - 22 * z / .37 + (1 - l) * 14, to?.y ?? 0, rise);
-  logo.style.opacity = l * (target && !to ? 1 - prog(T.fade - .45, .45) : 1); // liggend: weg voor Cover Flow verschijnt
+  logo.style.opacity = l * (target && !to ? 1 - prog(T.fade - .45 * P, .45 * P) : 1); // liggend: weg voor Cover Flow verschijnt
   logo.style.transform = `translate(${x}px,${y}px) scale(${lerp(z, 1, grow)})`;
 }
 

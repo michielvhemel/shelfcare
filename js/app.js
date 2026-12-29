@@ -3,7 +3,7 @@ import { load, state, booksSorted, thumbURL } from './store.js';
 import { prepareTour } from './tour.js';
 import { demo } from './demo.js';
 import { mountPanorama } from './panorama.js';
-import { openingAt, openingDone, openingCovers, FLY, reloadAt } from './opening.js';
+import { openingAt, openingDone, openingCovers, FLY, reloadAt, rememberFilled, OPENING_MS, SWAP_MS } from './opening.js';
 import { watchHitches, markReady } from './startup.js';
 import { topLayer } from './sheet.js';
 import { preloadScanner } from './camera.js';
@@ -19,13 +19,16 @@ import { fetchAuthorPhotos } from './author.js';
 import { fetchBookAbouts } from './bookabout.js';
 
 async function main() {
-  watchHitches();
+  watchHitches(OPENING_MS + 100);
   followUpdates();
   try { await load(); } catch (e) {
     console.error(e);
     document.getElementById('app').textContent = 'De opslag kon niet geopend worden. Sluit de app helemaal af en open hem opnieuw.';
     return;
   }
+  const filled = () => rememberFilled(state.books.length + state.albums.length > 0);
+  filled();
+  onChange(filled);
   await initColors();
   await prepareTour();
   mountPanorama(document.getElementById('app'));
@@ -69,7 +72,7 @@ async function main() {
 
 // Nieuwe versie: tijdens de opening wisselen we meteen, zonder dat de opening opnieuw begint. Daarna wachten
 // we tot de app op de achtergrond staat en er geen venster open is. Anders komt hij bij de volgende start.
-const SWAP_UNTIL = 3000; // ms; daarna staan de platen al in de kast en zou je het herladen zien
+// Tijdens de opening kan dat tot SWAP_MS; daarna staan de platen al in de kast en zou je het herladen zien.
 function followUpdates() {
   const sw = navigator.serviceWorker;
   if (!sw || location.protocol === 'file:') return;
@@ -84,7 +87,7 @@ function followUpdates() {
     const next = sw.controller;
     while (next.state === 'activating') await new Promise((r) => next.addEventListener('statechange', r, { once: true }));
     const at = openingAt();
-    if (at != null && at < SWAP_UNTIL) swap(at);
+    if (at != null && at < SWAP_MS) swap(at);
     else if (document.hidden && !topLayer()) swap('skip');
   });
   sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
